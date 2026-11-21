@@ -3,9 +3,12 @@
 // one verdict, receipts attached. This is the pre-listing / pre-trade evidence
 // class: the same checks a listings desk buys in parallel, returned as one
 // signed-off verdict with a cost line.
+// Calls the shared checks in mcp-server/checks.mjs directly (same code the
+// MCP server uses). No child processes, no stdout parsing (audit F1/F2).
 //   node --env-file=.env swap.mjs --asset bitcoin --quote 74400 --counterparty "Acme Bakery" --contract 0xdAC17F958D2ee523a2206206994597C13D831ec7
-import { execFile } from "node:child_process";
+import { createPay, priceCheck, sanctionsScreen, contractAudit, isValidReceiptHash } from "./mcp-server/checks.mjs";
 import { appendFileSync } from "node:fs";
+
 const a = process.argv.slice(2);
 const opt = k => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : null; };
 const asset = opt("--asset"), quote = opt("--quote"), who = opt("--counterparty");
@@ -14,20 +17,17 @@ if (!asset || !who || !contract || !/^0x[0-9a-fA-F]{40}$/.test(contract)) {
   console.error('usage: swap.mjs --asset bitcoin [--quote 74400] --counterparty "NAME" --contract 0xADDRESS [--chain ethereum]');
   process.exit(1);
 }
-const run = (label, script, args) => new Promise(res => {
-  execFile(process.execPath, ["--env-file=.env", script, ...args], { timeout: 90000 }, (err, out, errout) => {
-    const verdict = (out.match(/=>\s+(ALLOW|HOLD|BLOCK)/) || [])[1] || "HOLD";
-    const reason = (out.split("\n").find(l => /=>/.test(l)) ? out.split("\n")[out.split("\n").findIndex(l => /=>/.test(l)) + 1] : "") || (errout || "").slice(0, 100);
-    const receipts = [...out.matchAll(/receipt (0x[0-9a-f]{64})/g)].map(m => m[1]);
-    res({ label, verdict: err && !(out.match(/=>/)) ? "HOLD" : verdict, reason: reason.trim(), receipts });
-  });
-});
-const jobs = [
-  run(`price check (${asset}${quote ? " @ " + quote : ""})`, "guard.mjs", [asset, ...(quote ? [quote] : [])]),
-  run(`sanctions screen ("${who}")`, "screen.mjs", [who]),
-  run(`contract audit (${contract.slice(0, 10)}…${chain ? " on " + chain : ""})`, "audit.mjs", [contract, ...(chain ? ["--chain", chain] : [])]),
-];
-const results = await Promise.all(jobs);
+const pay = createPay();
+const receiptsOf = (check) => (check.results || []).filter(r => r.receipt && isValidReceiptHash(r.receipt)).map(r => r.receipt);
+const leg = async (label, check) => {
+  const c = await check;
+  return { label, verdict: c.verdict, reason: c.reason, receipts: receiptsOf(c) };
+};
+const results = await Promise.all([
+  leg(`price check (${asset}${quote ? " @ " + quote : ""})`, priceCheck(pay, { asset, quote: quote ? Number(quote) : null })),
+  leg(`sanctions screen ("${who}")`, sanctionsScreen(pay, { entity: who })),
+  leg(`contract audit (${contract.slice(0, 10)}…${chain ? " on " + chain : ""})`, contractAudit(pay, { address: contract, chain: chain || "ethereum" })),
+]);
 const rank = { ALLOW: 0, HOLD: 1, BLOCK: 2 };
 const final = results.reduce((m, r) => rank[r.verdict] > rank[m] ? r.verdict : m, "ALLOW");
 console.log(`\n=== SWAP CHECK: ${final} ===`);

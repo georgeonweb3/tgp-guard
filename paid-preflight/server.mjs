@@ -11,6 +11,19 @@
 // the buyer is only charged if a verdict is actually produced. If the guard
 // crashes before producing a verdict, the payment is never settled and the
 // buyer keeps their money (the signed authorization simply expires unused).
+// F3 (2026-11-21): the payment is RE-VERIFIED immediately before settlement,
+// so a buyer who empties or revokes funds while the guard runs cannot keep
+// the verdict unpaid — a failed re-verification returns 402 with no verdict
+// and no settlement. Residual: the operator still spends ~$0.09 of miner
+// cost on such a request; the per-IP rate limit + concurrency cap below
+// bound how fast that grief can repeat, and the attacker gains no verdict.
+// Full closure would need settle-before-run or an escrow hold, which would
+// change the "no verdict = no charge" promise — not taken here.
+//
+// The guard runs in-process via the shared checks module (same code the MCP
+// server and CLIs use). It used to spawn preflight.mjs and regex its stdout
+// (audit F1/F2: attacker-controlled input echoed to stdout could supply a
+// fake ALLOW and fake receipts). That path is gone.
 //
 //   node --env-file=.env server.mjs            # from paid-preflight/
 //   Env: EVM_PRIVATE_KEY (burner, operator + facilitator signer — NEVER commit)
@@ -21,10 +34,10 @@
 // TESTNET ONLY. NOT LIVE until hosted somewhere with the key in env only.
 
 import { createServer } from "node:http";
-import { execFile } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { createPay, fullPreflight, isValidReceiptHash } from "../mcp-server/checks.mjs";
 import { createPublicClient, createWalletClient, http, publicActions } from "viem";
 import { sepolia } from "viem/chains";
 import { privateKeyToAccount } from "viem/accounts";
@@ -94,35 +107,38 @@ await httpServer.initialize();
 console.log(`facilitator kinds: ${JSON.stringify(facilitator.getSupported().kinds)}`);
 console.log(`paid-preflight listening on :${PORT} — price $${PRICE_USD.toFixed(2)} test USDC, payTo ${payTo}`);
 
-// --- Guard runner (reuses the existing CLI, same as a local run) -----------
-function runGuard({ asset, quote, counterparty, url }) {
-  return new Promise((resolve) => {
-    const args = ["--asset", asset, "--counterparty", counterparty, "--url", url];
-    if (quote !== undefined && quote !== null) args.push("--quote", String(quote));
-    execFile(
-      process.execPath,
-      ["--env-file=.env", "preflight.mjs", ...args],
-      { cwd: ROOT, timeout: 120000, env: { ...process.env } },
-      (err, out) => {
-        const verdict = (out.match(/=== PREFLIGHT: (ALLOW|HOLD|BLOCK) ===/) || [])[1] || null;
-        const receipts = [...out.matchAll(/receipt (0x[0-9a-f]{64})/g)].map((m) => m[1]);
-        const checks = out
-          .split("\n")
-          .filter((l) => /^(ALLOW|HOLD|BLOCK) /.test(l))
-          .map((l) => l.trim());
-        resolve({
-          ok: Boolean(verdict),
-          verdict,
-          checks,
-          receipts,
-          minerAnswers: receipts.length,
-          minerCostUsd: +(receipts.length * 0.01).toFixed(2),
-          raw: out,
-          error: err && !verdict ? String(err.message).slice(0, 200) : null,
-        });
-      },
-    );
-  });
+// --- Guard runner (in-process, shared checks module) ----------------------
+// Same verdict logic as the CLI preflight and the MCP server. Returns
+// structured results only — no child process, no stdout parsing (F1/F2).
+const GUARD_TIMEOUT_MS = 120000;
+const CHECK_LABELS = { price: "price check", sanctions: "sanctions screen", link: "link check", contract_audit: "contract audit" };
+async function runGuard({ asset, quote, counterparty, url }) {
+  try {
+    const pay = createPay();
+    const full = await Promise.race([
+      fullPreflight(pay, { asset, quote: quote ?? null, counterparty, url }),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("guard timed out after 120s")), GUARD_TIMEOUT_MS)),
+    ]);
+    const receipts = full.checks
+      .flatMap((c) => (c.results || []).filter((r) => r.receipt).map((r) => r.receipt))
+      .filter(isValidReceiptHash);
+    return {
+      ok: true,
+      verdict: full.verdict,
+      checks: full.checks.map((c) => `${c.verdict} ${CHECK_LABELS[c.check] || c.check}`),
+      receipts,
+      minerAnswers: receipts.length,
+      minerCostUsd: +(receipts.length * 0.01).toFixed(2),
+      raw: JSON.stringify(full),
+      error: null,
+    };
+  } catch (e) {
+    return {
+      ok: false, verdict: null, checks: [], receipts: [],
+      minerAnswers: 0, minerCostUsd: 0, raw: "",
+      error: String(e?.message || e).slice(0, 200),
+    };
+  }
 }
 
 function validate(body) {
@@ -140,11 +156,48 @@ function validate(body) {
   return null;
 }
 
+// F4 (2026-11-21): abuse guards. The request body is capped (a preflight
+// request is a few hundred bytes; anything over 64 KB is rejected before it
+// is buffered), POST /v1/preflight is rate-limited per IP, and guard runs
+// are concurrency-capped — each run spawns 9 paid miner asks, so an
+// unbounded flood would spend the operator's money as well as its memory.
+const MAX_BODY_BYTES = 65536; // 64 KB
+const MAX_PREFLIGHTS_PER_MINUTE = 10;
+const RATE_WINDOW_MS = 60000;
+const MAX_CONCURRENT_GUARDS = 2;
+const rateHits = new Map(); // ip -> [timestamps]
+let activeGuards = 0;
+
+function rateLimited(ip) {
+  const now = Date.now();
+  const hits = (rateHits.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
+  if (hits.length >= MAX_PREFLIGHTS_PER_MINUTE) { rateHits.set(ip, hits); return true; }
+  hits.push(now);
+  rateHits.set(ip, hits);
+  return false;
+}
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
     const chunks = [];
-    req.on("data", (c) => chunks.push(c));
+    let total = 0;
+    let tooLarge = false;
+    req.on("data", (c) => {
+      total += c.length;
+      // Over the cap: stop buffering (no OOM) but keep draining so the
+      // handler can still answer 413 on this socket. Only a body 10x the
+      // cap gets the socket destroyed outright — an abusive client gets no
+      // response, a merely-oversized one gets its 413.
+      if (total > MAX_BODY_BYTES * 10) {
+        req.destroy();
+        reject(new Error("body too large"));
+        return;
+      }
+      if (total > MAX_BODY_BYTES) { tooLarge = true; return; }
+      chunks.push(c);
+    });
     req.on("end", () => {
+      if (tooLarge) return reject(new Error("body too large"));
       const raw = Buffer.concat(chunks).toString();
       if (!raw) return resolve(null);
       try { resolve(JSON.parse(raw)); } catch { reject(new Error("invalid JSON")); }
@@ -178,10 +231,17 @@ const server = createServer(async (req, res) => {
       return res.end(JSON.stringify({ error: "not found — POST /v1/preflight, GET /health, GET /pricing" }));
     }
 
+    const clientIp = req.socket?.remoteAddress || "unknown";
+    if (rateLimited(clientIp)) {
+      res.writeHead(429, { "Content-Type": "application/json" });
+      return res.end(JSON.stringify({ error: "rate limit exceeded — max 10 preflights per minute per IP, try again shortly" }));
+    }
+
     let body;
-    try { body = await readBody(req); } catch {
-      res.writeHead(400, { "Content-Type": "application/json" });
-      return res.end(JSON.stringify({ error: "invalid JSON body" }));
+    try { body = await readBody(req); } catch (e) {
+      const tooLarge = String(e?.message || e).includes("body too large");
+      res.writeHead(tooLarge ? 413 : 400, { "Content-Type": "application/json" });
+      return res.end(JSON.stringify({ error: tooLarge ? "request body too large (max 64 KB)" : "invalid JSON body" }));
     }
     // Validate BEFORE any payment flow, so nobody pays for a bad request.
     const bad = validate(body);
@@ -210,12 +270,36 @@ const server = createServer(async (req, res) => {
       return res.end(JSON.stringify({ error: "unexpected payment state" }));
     }
 
-    // Payment verified — run the guard, THEN settle. No verdict = no settle.
-    const guard = await runGuard(body);
+    // Payment verified — run the guard, THEN re-verify and settle.
+    // No verdict = no settle. Concurrency is capped before the guard runs.
+    if (activeGuards >= MAX_CONCURRENT_GUARDS) {
+      res.writeHead(503, { "Content-Type": "application/json" });
+      return res.end(JSON.stringify({ error: "server busy — too many preflights running, retry shortly (you were NOT charged: payment was verified but never settled)" }));
+    }
+    activeGuards++;
+    let guard;
+    try {
+      guard = await runGuard(body);
+    } finally {
+      activeGuards--;
+    }
     if (!guard.ok) {
       console.error("guard failed before verdict; payment NOT settled:", guard.error);
       res.writeHead(502, { "Content-Type": "application/json" });
       return res.end(JSON.stringify({ error: "guard failed before producing a verdict — you were NOT charged (payment was verified but never settled)", detail: guard.error }));
+    }
+    // F3: re-verify immediately before settlement. A buyer who emptied or
+    // revoked funds while the guard ran must not keep the verdict unpaid.
+    let recheck = null;
+    try {
+      recheck = await facilitator.verify(result.paymentPayload, result.paymentRequirements);
+    } catch (e) {
+      console.error("pre-settle re-verify threw; payment NOT settled:", String(e?.message || e).slice(0, 200));
+    }
+    if (!recheck || recheck.isValid !== true) {
+      console.error("pre-settle re-verify failed; payment NOT settled, verdict withheld:", JSON.stringify(recheck)?.slice(0, 300));
+      res.writeHead(402, { "Content-Type": "application/json" });
+      return res.end(JSON.stringify({ error: "payment could not be re-verified before settlement — you were NOT charged and no verdict is returned", detail: recheck?.invalidReason || recheck?.reason || "verification failed" }));
     }
     const settled = await httpServer.processSettlement(result.paymentPayload, result.paymentRequirements);
     // processSettlement returns the SettleResponse FLAT (ProcessSettleSuccessResponse

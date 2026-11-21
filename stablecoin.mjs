@@ -5,8 +5,11 @@
 // Reserve attestation is bought from por-attest miner 27741 (GET /reserve, {asset}).
 // Verdict: BLOCK if the payer is sanctioned, the contract has critical risk flags,
 // or the token is not fully backed. HOLD if any leg cannot be assessed.
-import { execFile } from "node:child_process";
+// Sanctions + audit legs call the shared checks in mcp-server/checks.mjs
+// directly (same code the MCP server uses). No child processes, no stdout
+// parsing (audit F1/F2). The reserve leg already used structured JSON.
 import { appendFileSync } from "node:fs";
+import { createPay, sanctionsScreen, contractAudit, isValidReceiptHash } from "./mcp-server/checks.mjs";
 import { x402Client, wrapFetchWithPayment } from "@x402/fetch";
 import { registerExactEvmScheme } from "@x402/evm/exact/client";
 import { privateKeyToAccount } from "viem/accounts";
@@ -19,14 +22,12 @@ if (!payer || !contract || !/^0x[0-9a-fA-F]{40}$/.test(contract)) {
   console.error('usage: stablecoin.mjs --payer "NAME" --token USDT --contract 0xADDRESS [--chain ethereum]');
   process.exit(1);
 }
-const run = (label, script, args) => new Promise(res => {
-  execFile(process.execPath, ["--env-file=.env", script, ...args], { timeout: 90000 }, (err, out, errout) => {
-    const verdict = (out.match(/=>\s+(ALLOW|HOLD|BLOCK)/) || [])[1] || "HOLD";
-    const reason = (out.split("\n").find(l => /=>/.test(l)) ? out.split("\n")[out.split("\n").findIndex(l => /=>/.test(l)) + 1] : "") || (errout || "").slice(0, 100);
-    const receipts = [...out.matchAll(/receipt (0x[0-9a-f]{64})/g)].map(m => m[1]);
-    res({ label, verdict: err && !(out.match(/=>/)) ? "HOLD" : verdict, reason: reason.trim(), receipts });
-  });
-});
+const pay = createPay();
+const receiptsOf = (check) => (check.results || []).filter(r => r.receipt && isValidReceiptHash(r.receipt)).map(r => r.receipt);
+const leg = async (label, check) => {
+  const c = await check;
+  return { label, verdict: c.verdict, reason: c.reason, receipts: receiptsOf(c) };
+};
 async function reserveCheck() {
   try {
     const client = new x402Client();
@@ -48,8 +49,8 @@ async function reserveCheck() {
   } catch (e) { return { label: `reserve attestation (${token})`, verdict: "HOLD", reason: String(e.message).slice(0, 100), receipts: [] }; }
 }
 const results = await Promise.all([
-  run(`sanctions screen ("${payer}")`, "screen.mjs", [payer]),
-  run(`contract audit (${contract.slice(0, 10)}… on ${chain})`, "audit.mjs", [contract, "--chain", chain]),
+  leg(`sanctions screen ("${payer}")`, sanctionsScreen(pay, { entity: payer })),
+  leg(`contract audit (${contract.slice(0, 10)}… on ${chain})`, contractAudit(pay, { address: contract, chain })),
   reserveCheck(),
 ]);
 const rank = { ALLOW: 0, HOLD: 1, BLOCK: 2 };

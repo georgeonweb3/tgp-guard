@@ -28,16 +28,18 @@ async function call(name, args) {
   return JSON.parse(text);
 }
 
-// Live calls. Each tool costs 3 x $0.01 test USDC; full_preflight here runs
-// the price leg only (3 more), so the whole smoke test is 12 paid answers.
+// Live calls. Each tool costs 3 x $0.01 test USDC, except contract_audit
+// (2 x $0.01); full_preflight here runs the price leg only (3 more), so the
+// whole smoke test is 14 paid answers.
 const price = await call("price_check", { asset: "bitcoin" });
 const sanctions = await call("sanctions_screen", { entity: "Acme Bakery" });
 const link = await call("link_scan", { url: "https://github.com" });
+const audit = await call("contract_audit", { address: "0xdAC17F958D2ee523a2206206994597C13D831ec7", chain: "ethereum" });
 const full = await call("full_preflight", { asset: "bitcoin" });
 
-const all = [price, sanctions, link, full];
+const all = [price, sanctions, link, audit, full];
 const paid = all.reduce((s, r) => s + (r.paid_answers ?? 0), 0);
 console.log(`\n===== SUMMARY =====`);
-console.log(`verdicts: price=${price.verdict} sanctions=${sanctions.verdict} link=${link.verdict} full_preflight=${full.verdict}`);
+console.log(`verdicts: price=${price.verdict} sanctions=${sanctions.verdict} link=${link.verdict} audit=${audit.verdict} full_preflight=${full.verdict}`);
 console.log(`total paid answers: ${paid} (~$${(paid * 0.01).toFixed(2)} test USDC)`);
 await client.close();

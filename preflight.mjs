@@ -1,5 +1,12 @@
-import { execFile } from "node:child_process";
+// preflight.mjs — full preflight aggregator.
+// Calls the shared checks in mcp-server/checks.mjs directly (same code the
+// MCP server uses) and combines the structured verdicts worst-of-legs.
+// It no longer spawns the check scripts as child processes and never parses
+// free-form stdout (audit F1/F2, 2026-11-21: attacker-controlled input
+// echoed to a child's stdout used to supply a fake ALLOW and fake receipts).
+import { createPay, priceCheck, sanctionsScreen, linkScan, contractAudit, isValidReceiptHash } from "./mcp-server/checks.mjs";
 import { appendFileSync } from "node:fs";
+
 const a = process.argv.slice(2);
 const opt = k => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : null; };
 const down = a.includes("--down");
@@ -9,19 +16,17 @@ if (!asset && !who && !url && !contract) {
   console.error('usage: preflight.mjs [--asset bitcoin [--quote 79000]] [--counterparty "NAME"] [--url https://...] [--contract 0xADDRESS [--chain bsc]] [--down]');
   process.exit(1);
 }
-const run = (label, script, args) => new Promise(res => {
-  execFile(process.execPath, ["--env-file=.env", script, ...args, ...(down ? ["--down"] : [])], { timeout: 90000 }, (err, out, errout) => {
-    const verdict = (out.match(/=>\s+(ALLOW|HOLD|BLOCK)/) || [])[1] || "HOLD";
-    const reason = (out.split("\n").find(l => /=>/.test(l)) ? out.split("\n")[out.split("\n").findIndex(l => /=>/.test(l)) + 1] : "") || (errout || "").slice(0, 100);
-    const receipts = [...out.matchAll(/receipt (0x[0-9a-f]{64})/g)].map(m => m[1]);
-    res({ label, verdict: err && !(out.match(/=>/)) ? "HOLD" : verdict, reason: reason.trim(), receipts });
-  });
-});
+const pay = createPay();
+const receiptsOf = (check) => (check.results || []).filter(r => r.receipt && isValidReceiptHash(r.receipt)).map(r => r.receipt);
+const leg = async (label, check) => {
+  const c = await check;
+  return { label, verdict: c.verdict, reason: c.reason, receipts: receiptsOf(c) };
+};
 const jobs = [];
-if (asset) jobs.push(run(`price check (${asset}${quote ? " @ " + quote : ""})`, "guard.mjs", [asset, ...(quote ? [quote] : [])]));
-if (who) jobs.push(run(`sanctions screen ("${who}")`, "screen.mjs", [who]));
-if (url) jobs.push(run(`link check`, "urlcheck.mjs", [url]));
-if (contract) jobs.push(run(`contract audit (${contract.slice(0, 10)}…${chain ? " on " + chain : ""})`, "audit.mjs", [contract, ...(chain ? ["--chain", chain] : [])]));
+if (asset) jobs.push(leg(`price check (${asset}${quote ? " @ " + quote : ""})`, priceCheck(pay, { asset, quote: quote ? Number(quote) : null, down })));
+if (who) jobs.push(leg(`sanctions screen ("${who}")`, sanctionsScreen(pay, { entity: who, down })));
+if (url) jobs.push(leg(`link check`, linkScan(pay, { url, down })));
+if (contract) jobs.push(leg(`contract audit (${contract.slice(0, 10)}…${chain ? " on " + chain : ""})`, contractAudit(pay, { address: contract, chain: chain || "ethereum", down })));
 const results = await Promise.all(jobs);
 const rank = { ALLOW: 0, HOLD: 1, BLOCK: 2 };
 const final = results.reduce((m, r) => rank[r.verdict] > rank[m] ? r.verdict : m, "ALLOW");
