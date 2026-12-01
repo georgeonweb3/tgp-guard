@@ -81,9 +81,20 @@ Next up: a third URL voter, the shared-module refactor, and the demo recording.
 
 ---
 
-## Update 4 (X thread — DRAFT, drafted 2026-11-12, for George to post from his phone before the Nov 20 community showcase)
+## Update 4 (X thread — POSTED by George 2026-12-01 ~11:44 WAT, final-day version)
 
-Announces the interactive demo + the Counterproof-only HOLD path live test + the privacy line. Tags @Telegraphprotoc. Character counts are X-counted (URLs count as 23 chars, images cost nothing). NOT posted anywhere.
+Post 1: https://x.com/georgebuilding2/status/2127714364694147436 — verified live via fxtwitter (exact text, demo screenshot attached, @Telegraphprotoc tagged). Posts 2–3 as below (fxtwitter thread read returned empty minutes after posting; post 1 is the verified anchor). The Nov 12 draft below was replaced on Dec 1: it pointed at the Nov 20 showcase and missed the Nov 15 third-party run and the Nov 21 audit hardening.
+
+**1/**
+A builder I don't control asked my guard to screen the Lazarus Group Ronin-bridge wallet. Verdict: BLOCK. OFAC-listed, 3 paid answers, receipts sent back for him to verify. Real third-party use, not a demo script. @Telegraphprotoc
+
+**2/**
+Then I audited my own guard and fixed 11 findings: verdicts now come from structured code, never parsed from console output, and receipts are only accepted from signed headers. The MCP server runs 5 tools, all live-tested. https://github.com/georgeonweb3/tgp-guard
+
+**3/**
+Replay the real runs yourself, every verdict with its receipt hash: https://georgeonweb3.github.io/tgp-guard/ Code, run logs and honest limits are public. Final submission tonight. (Telegraph Hackathon Season II prize entry)
+
+### Superseded Nov 12 draft (kept for the record, NOT posted)
 
 **1/** (224 chars X-counted)
 The tgp-guard demo is now interactive. Replay real paid runs in your browser: full preflight ALLOW, the 'Laden' BLOCK, the off-market quote BLOCK, every verdict with its receipt hash. https://georgeonweb3.github.io/tgp-guard/ @Telegraphprotoc
