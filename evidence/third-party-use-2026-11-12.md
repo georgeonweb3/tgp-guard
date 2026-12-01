@@ -18,9 +18,9 @@ Offer posted: **not yet — draft only.** The #hackers post still needs the pare
 
 | # | Who | What was checked | Verdict | Receipt hash(es) | Thread reply |
 |---|-----|------------------|---------|------------------|--------------|
-| — | — | — | — | — | — |
+| 1 | **Sadiq (Counterproof, spoon / impostor67)** — requested by DM 2026-11-15 12:28 WAT | Sanctions screen: "Lazarus Group" (OFAC SDN / UN Consolidated / Counterproof) — Sadiq's target was the Ronin-bridge wallet 0x098B716B8Aaf21512996dC57EB0615e2383E2f96, OFAC-listed | **BLOCK** — listed on: OFAC SDN | `0x160dd86afb716d42c7c0d0f94dc7409a90f81298ccc40103d2dfce8f6334080b`, `0x62639a11cca68b48c58fc22440431f32b3b2fa35648ab42ee383938a951d7649`, `0x9c3ba486c93132d9e3d1b63d5d9452b5663a45c406aa5e95e08bb6930d8f2b1b` | DM reply SENT 12:34 WAT with verdict + all 3 receipts, https://discord.com/channels/@me/1568831078465282058 |
 
-*No third-party runs yet. Add one row per reply, with a link to the thread reply.*
+*First real third-party run: 2026-11-15 ~12:30 WAT, 3 paid answers, ~$0.03 test USDC. Command: `node preflight.mjs --counterparty "Lazarus Group"`. Raw logs: `evidence/preflight-log.jsonl`, `evidence/screen-log.jsonl`. Note: the guard screens the NAME "Lazarus Group" (name-based); the wallet address was verified independently against the OFAC SDN record (added 14 Apr 2022, LAZARUS GROUP, DPRK3) — the BLOCK and the address agree. Sadiq asked for the receipt hashes so he can confirm the sanctions answer on Counterproof's side.*
 
 ## Self-test (NOT third-party use — pipeline readiness check only)
 
@@ -32,3 +32,19 @@ Run 2026-11-12 10:30 UTC by Muse (subagent) to verify the pipeline works before 
 | S1 | **SELF-TEST** (Muse, not a third party) | Link check: https://georgeonweb3.github.io/tgp-guard/ (Preflight / URLSentinel / NetWire) | **ALLOW** — no flags from 3/3 sources | `0xf030afe53ea3a0b52151175503f59a602089eb4b4e2caa83fafcaf50c42a65b9`, `0x864813a13e297bfa7e498c2f2236d5cbc93577e0ba966903edbcc847194644b2`, `0x22cfb15ca281605657692f63ba65af6ce24b8decdf1aef6714981d240da92910` | n/a (self-test) |
 
 Overall self-test: **PREFLIGHT: ALLOW**, 6 paid answers, ~$0.06 test USDC.
+
+## Unsolicited samples (NOT third-party use — unrequested demos, 2026-11-15)
+
+Run by Muse on George's "Do both" instruction (2026-11-15 ~12:00 WAT) as show-don't-ask demos on rivals' own public artifacts. Nobody asked for these. They must NOT be counted as third-party use or adoption. Raw logs: `evidence/preflight-log.jsonl`.
+
+| # | Target (whose artifact) | What was checked | Verdict | Receipt hash(es) | Thread reply |
+|---|------------------------|------------------|---------|------------------|--------------|
+| U1 | vetted's PEPE example memo (https://vetted-8olr.onrender.com/m/2026-11-10-ce5fbfda-2fd) | Contract audit: PEPE 0x69825081… on ethereum (GoPlus + Sourcify) | **ALLOW** — no critical risk flags; owner controls present (pausable transfers, blacklist, anti-whale limits — common on established tokens, not blocking) | `0x4739831dd34a6b5289ff7c39dfac15e263245e5e38a5efd6c46d9cc24ea45269`, `0x564c158ddf2e9e8486da3b8fcfa83e71608e548198dc5d842538c6c82b027237` | not posted yet |
+| U1 | vetted's PEPE example memo | Link check: vetted memo URL (Preflight / URLSentinel / NetWire) | **ALLOW** — no flags from 3/3 sources | `0x9fb92dc3273cf7a86dca83686738a5bb1d218aebc2d95b21a00abcdc9c488f63`, `0x037a812e70efeea51c5c094e33583b5cf26f4551fde0f5633704f61623f45cbb`, `0xdd77167b3ae5281baa478bcc6e3d8325f91b3bcfe2f384d52d5a466ca3d17943` | not posted yet |
+| U1 | vetted's PEPE example memo | Price check: pepe | **HOLD** — price miner only covers bitcoin, ethereum, solana; PEPE not priceable | (no paid answers — leg rejected before purchase) | not posted yet |
+| U1 overall | | | **PREFLIGHT: HOLD** (fail-closed on the unpriceable leg), 5 paid answers, ~$0.05 test USDC | | |
+| U2 | Listings Desk demo (https://leaderlight.vercel.app/) + sanctions name | Link check: Leaderlight demo URL | **ALLOW** — no flags from 3/3 sources | `0xf74d8f132690422cf4056f11338227776d25cc679a7592f9c42de49edb4ed448`, `0x430a36d8fd6a50119a0ef85adf0360837cb8fba2c65685a9b7016242fcaa63c4`, `0xca8b1a5ccd935d248d3bcb0b56344e58e7c60ce3b09cb6f2f8eb94cf175d0143` | not posted yet |
+| U2 | Listings Desk demo + sanctions name | Sanctions screen: "Viktor Bout" (OFAC SDN / UN Consolidated / Counterproof) | **HOLD** — Counterproof REVIEW (possible near-match); OFAC/UN lists clear — human review before acting | `0x34f6f56e21bf052af5ca96d97c1ce1e282241931153bf9660d13da1a8e9cb66d`, `0x721490b3515a4d1f041cc6a9d8ac218552eb0fd527fd94ac8ff0a9165990e0ab`, `0xa6f1a736b4f11bbd6840c39b547462adc6e1d6e54f136cb38ca923b7a87ad703` | not posted yet |
+| U2 overall | | | **PREFLIGHT: HOLD** (fail-closed on the Counterproof REVIEW), 6 paid answers, ~$0.06 test USDC | | |
+
+Note on U2: the OFAC/UN legs returned clear on exact-name match for "Viktor Bout" while Counterproof flagged a REVIEW near-match. The HOLD is the correct fail-closed outcome and shows the second-opinion path working, but the exact-name-only screening limitation stands (already documented on the demo page).

@@ -1,0 +1,11 @@
+# Anjoman API setup (2026-11-19)
+- Account: georgeterlumun3@gmail.com (signed in with saved login)
+- Key name: tgp-guard, Active, no expiry, created 2026-11-19
+- Key value: stored ONLY in ~/workspace/tgp-guard/anjoman-api-key (chmod 600). Never paste it in chat or memory.
+- Base URL: https://backend.telegraphprotocol.com
+- Auth: Authorization: Bearer <key>, Content-Type: application/json
+- Ask route: POST /agent/chat {"message": "...", "intent": "GAME_RESULT_GENERAL", "params": {"game": "..."}, "stream": false}
+- API keys CANNOT call /engine/ask directly (403). /agent/chat picks the miners.
+- Limit: 30 req/min per key. Long timeout: >80s returns 202 + jobId, poll GET /agent/jobs/{id}.
+- Other endpoints: GET /engine/escrow/balance, GET /agent/spend, GET /agent/conversations.
+- Funding: escrow balance was $0.00 at setup. Keys always pay from balance (~$0.01 per miner call). Testnet faucet: https://anjoman.ai/dashboard/faucet (1 test USDC on Sepolia per account per 24h), then deposit to escrow via wallet menu > Deposit.

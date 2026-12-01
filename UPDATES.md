@@ -40,7 +40,9 @@ https://github.com/georgeonweb3/tgp-guard
 **3/**
 Fresh tonight: full preflight ALLOW, 9 paid answers, ~$0.09. The showcase thread is up in the Telegraph Discord. (Telegraph Hackathon Season II prize entry)
 
-## Update 3 (X thread — drafted 2026-11-11, demo-focused, for George to post from his phone)
+## Update 3 (X thread — POSTED by George 2026-11-12 ~11:03 WAT)
+
+Post 1: https://x.com/georgebuilding2/status/2120819819238838387 — exact drafted text, posted as a quote of update #2 post 1. Posts 2–3 as drafted below.
 
 **Status 2026-11-12: still UNCONFIRMED as posted** (reminded 10:00 WAT today, 2026-11-12). George posts from his phone; do not mark it posted unless confirmed.
 
