@@ -1,4 +1,4 @@
-# Telegraph Hackathon Season II — Submission Draft (prepared 2026-11-03, not yet submitted)
+# Telegraph Hackathon Season II — Submission (submitted 2026-12-01 12:34 WAT via Anjoman, Track 3: Apps)
 
 - **Project:** tgp-guard — pre-flight guard for autonomous agents
 - **Repo:** https://github.com/georgeonweb3/tgp-guard (Season II refresh merged to main, PR #1 / merge commit 9fa5b66)
@@ -56,11 +56,11 @@ Full instructions in README.md, including honest limitations.
 ## Demo (to record before Dec 1)
 2–5 min screen recording script: run the happy-path four-check preflight (price + sanctions + link + contract audit, all ALLOW), then the "Laden" BLOCK, then the off-market-quote BLOCK; show one evidence/*.jsonl entry and its receipt hashes; close with the spend total.
 
-**Demo video v2 (1:19, 2026-11-12, Unlisted):** https://www.youtube.com/watch?v=iQyJggyLHXM — the interactive demo in action (Laden BLOCK, Abramovich HOLD proof, cost math).
+**Demo video (2:23, 2026-12-01, Unlisted):** https://www.youtube.com/watch?v=E0V12aqImwI — the video linked in the Anjoman submission. Earlier cut v2 (1:19, 2026-11-12, Unlisted): https://www.youtube.com/watch?v=iQyJggyLHXM.
 
 ## Milestones
 - **Nov 14 First Integration Milestone:** already satisfied in substance — first working Telegraph purchases made 2026-11-03 with receipts in evidence/season2-refresh/. Share in Discord before Nov 14.
-- **Dec 1, 23:59 UTC:** final submission through the H2 website with this document's fields, the demo video, and showcase permissions.
+- **Dec 1, 12:34 WAT:** final submission sent through the Anjoman H2 submit form (Track 3: Apps; missions 14, 01, 02; demo video E0V12aqImwI). Anjoman "My submissions" lists tgp-guard under "Your submissions"; the app listing is Live at https://anjoman.ai/dashboard/apps/tgp-guard. Deadline was Dec 1, 23:59 UTC.
 
 ## Privacy
 tgp-guard has no accounts and collects nothing in the background. Each check is a single per-request ask, and it sends only the minimum that check needs — a name for a sanctions screen, a URL for a link scan, a quote for a price check, a contract address for an audit — to the Telegraph miners performing that check, and nothing else. No account is ever created or stored, and run history lives only in the local run log (`evidence/*.jsonl`) that you control. One honest caveat: the miners are third parties, so do not scan a private URL or a name you would not want a checker to see.
