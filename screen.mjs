@@ -3,7 +3,7 @@
 // the human-readable output and appends the evidence log. Nothing here
 // parses free-form stdout (audit F1/F2, 2026-11-21).
 // Voters: OFAC SDN + UN Consolidated are exact-name list miners (a hit BLOCKs).
-// Counterproof (directory id 731002; receipt miner 5138) is the second-opinion voter
+// Counterproof (registration id 5298; the old YAML id 731002 was retired by the node 2026-12-02) is the second-opinion voter
 // added 2026-11-11: one ask screens US OFAC + UN + EU + UK lists with fuzzy matching
 // (GET /screen, payload {q}). Its labels are CLEAR / REVIEW / BLOCK. A Counterproof-only
 // signal never BLOCKs on its own — it escalates to HOLD for human review — because its
@@ -25,7 +25,7 @@ const args = process.argv.slice(2);
 const down = args.includes("--down");
 const wi = args.indexOf("--wallet");
 const wallet = wi >= 0 ? args[wi + 1] : null;
-const entity = args.filter((a, i) => !a.startsWith("--") && i !== wi + 1).join(" ");
+const entity = args.filter((a, i) => !a.startsWith("--") && (wi < 0 || i !== wi + 1)).join(" ");
 if (!entity && !wallet) { console.error('usage: screen.mjs "NAME" [--wallet ADDRESS] [--down]'); process.exit(1); }
 
 const pay = createPay();

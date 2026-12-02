@@ -60,11 +60,14 @@ export function createPay() {
   return wrapFetchWithPayment(fetch, client);
 }
 
-async function ask(pay, id, method, endpoint, payload) {
+async function ask(pay, id, method, endpoint, payload, timeoutMs = 60000) {
+  // A hung miner must fail its leg, not hang the guard (2026-12-02: a
+  // devnode stall left a screen running past 240s with no verdict).
   const res = await pay(`${DEVNODE}/engine/v1/ask/${id}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ method, endpoint, payload }),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   const rc = res.headers.get("x-telegraph-receipt");
   const receipt = parseReceiptHeader(rc);
@@ -81,9 +84,9 @@ const ALLOW_PCT = 0.5, BLOCK_PCT = 2, OFFMARKET_PCT = 1;
 export async function priceCheck(pay, { asset, quote = null, quorum = 3, down = false } = {}) {
   if (!KRAKEN[asset]) throw new Error(`asset must be one of: ${Object.keys(KRAKEN).join(", ")}`);
   const voters = [
-    { name: "TxLens", id: "9002", endpoint: "/crypto-price", payload: { coin_id: asset }, parse: (r) => r.price_usd },
-    { name: "CoinGecko", id: "32001", endpoint: "/query", payload: { ids: asset, vs_currencies: "usd" }, parse: (r) => r[asset]?.usd },
-    { name: "Kraken", id: down ? "999999999" : "190076", endpoint: "/query", payload: { pair: KRAKEN[asset] },
+    { name: "TxLens", id: "6121", endpoint: "/crypto-price", payload: { coin_id: asset }, parse: (r) => r.price_usd },
+    { name: "CoinGecko", id: "3171", endpoint: "/query", payload: { ids: asset, vs_currencies: "usd" }, parse: (r) => r[asset]?.usd },
+    { name: "Kraken", id: down ? "999999999" : "4683", endpoint: "/query", payload: { pair: KRAKEN[asset] },
       parse: (r) => { const p = Object.values(r.result || {})[0]; return p && parseFloat(p.c[0]); } },
   ];
   const results = await Promise.all(voters.map(async (v) => {
@@ -189,7 +192,7 @@ export function walletScreen(wallet) {
     detail: `no exact match among ${list.meta.count} OFAC SDN digital currency addresses (list retrieved ${list.meta.retrieved})` };
 }
 
-export async function sanctionsScreen(pay, { entity: rawEntity, wallet = null, down = false } = {}) {
+export async function sanctionsScreen(pay, { entity: rawEntity, wallet = null, down = false, askTimeoutMs = 60000 } = {}) {
   const entity = typeof rawEntity === "string" ? rawEntity.trim().replace(/\s+/g, " ") : "";
   const walletStr = typeof wallet === "string" && wallet.trim() ? wallet.trim() : null;
   if (!entity && !walletStr) throw new Error("entity (name) or wallet is required");
@@ -198,17 +201,17 @@ export async function sanctionsScreen(pay, { entity: rawEntity, wallet = null, d
   if (entity) {
     for (const v of variants) {
       const tag = v === entity ? "" : v === entity.toLowerCase() ? " (lowercase)" : " (Title Case)";
-      lists.push({ name: `OFAC SDN${tag}`, id: "78021", method: "GET", endpoint: "/query", payload: { entity: v },
+      lists.push({ name: `OFAC SDN${tag}`, id: "5433", method: "GET", endpoint: "/query", payload: { entity: v },
         parse: (b) => { const h = b.result?.on_list; return h === 1 ? "HIT" : h === 0 ? "CLEAR" : "BAD"; } });
-      lists.push({ name: `UN Consolidated${tag}`, id: down ? "999999999" : "78022", method: "GET", endpoint: "/query", payload: { entity: v },
+      lists.push({ name: `UN Consolidated${tag}`, id: down ? "999999999" : "2860", method: "GET", endpoint: "/query", payload: { entity: v },
         parse: (b) => { const h = b.result?.on_list; return h === 1 ? "HIT" : h === 0 ? "CLEAR" : "BAD"; } });
     }
-    lists.push({ name: "Counterproof (US/UN/EU/UK)", id: "731002", method: "GET", endpoint: "/screen", payload: { q: entity },
+    lists.push({ name: "Counterproof (US/UN/EU/UK)", id: "5298", method: "GET", endpoint: "/screen", payload: { q: entity },
       parse: (b) => { const l = b.result?.label; return l === "BLOCK" ? "HIT" : l === "REVIEW" ? "REVIEW" : l === "CLEAR" ? "CLEAR" : "BAD"; } });
   }
   const results = await Promise.all(lists.map(async (l) => {
     try {
-      const { status, receipt, signal, body } = await ask(pay, l.id, l.method, l.endpoint, l.payload);
+      const { status, receipt, signal, body } = await ask(pay, l.id, l.method, l.endpoint, l.payload, askTimeoutMs);
       if (status !== 200 || !body) return { name: l.name, ok: false, error: `HTTP ${status}` };
       const verdict = l.parse(body);
       if (verdict === "BAD") return { name: l.name, ok: false, error: "unparseable answer" };
@@ -256,12 +259,12 @@ const BAD = /(suspicious|malicious|phish|malware|unsafe|threat_detected|high)/i;
 export async function linkScan(pay, { url, down = false } = {}) {
   if (!url || !/^https?:\/\//i.test(url)) throw new Error("url must start with http:// or https://");
   const voters = [
-    { name: "Preflight", id: "20260828", method: "GET", endpoint: "/url-safe",
+    { name: "Preflight", id: "6255", method: "GET", endpoint: "/url-safe",
       cls: (r) => ((r.sources || []).some((s) => s.listed) || (r.verdict && !/^(not_listed|safe|clean)$/i.test(r.verdict) && /listed/i.test(r.verdict))) ? "FLAG" : /^(not_listed|safe|clean)$/i.test(r.verdict || "") ? "CLEAN" : "UNKNOWN",
       show: (r) => `verdict=${r.verdict}` },
     { name: "URLSentinel", id: down ? "999999999" : "5001", method: "POST", endpoint: "/scan",
       cls: (r) => /^safe$/i.test(r.verdict) ? "CLEAN" : BAD.test(r.verdict || "") ? "FLAG" : "UNKNOWN", show: (r) => r.verdict },
-    { name: "NetWire", id: "7334", method: "GET", endpoint: "/url-scan",
+    { name: "NetWire", id: "5386", method: "GET", endpoint: "/url-scan",
       cls: (r) => r.safe === true ? "CLEAN" : r.safe === false ? "FLAG" : "UNKNOWN", show: (r) => `safe=${r.safe} risk=${r.risk}` },
   ];
   const results = await Promise.all(voters.map(async (v) => {
@@ -310,7 +313,7 @@ export async function contractAudit(pay, { address, chain = "ethereum", down = f
   if (!chainId) throw new Error(`unknown chain: ${chain}`);
   async function askGoPlus() {
     try {
-      const { status, receipt, signal, body } = await ask(pay, "200001", "GET", "/token-security",
+      const { status, receipt, signal, body } = await ask(pay, "4819", "GET", "/token-security",
         { chain_id: chainId, contract_addresses: address });
       if (status !== 200 || !body?.result) return { name: "GoPlus", ok: false, error: `HTTP ${status} ${JSON.stringify(body)?.slice(0, 100)}` };
       const d = body.result.result?.[address.toLowerCase()];
@@ -327,9 +330,9 @@ export async function contractAudit(pay, { address, chain = "ethereum", down = f
     } catch (e) { return { name: "GoPlus", ok: false, error: String(e.message).slice(0, 100) }; }
   }
   async function askSourcify() {
-    const id = down ? "999999999" : "200002";
+    const id = down ? "999999999" : "4820";
     try {
-      const res = await pay(`${DEVNODE}/engine/v1/ask/${id}`, { method: "POST", headers: { "Content-Type": "application/json" },
+      const res = await pay(`${DEVNODE}/engine/v1/ask/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(60000),
         body: JSON.stringify({ method: "GET", endpoint: "/contract", payload: { chain_id: chainId, address } }) });
       const receipt = parseReceiptHeader(res.headers.get("x-telegraph-receipt"));
       const text = await res.text();

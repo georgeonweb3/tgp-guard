@@ -44,10 +44,10 @@ function stubPay(handlers, seen = []) {
 }
 
 const priceHandlers = (tx, cg, kr) => ({
-  9002: () => ({ body: { result: { price_usd: tx } }, receipt: R("1") }),
-  32001: () => ({ body: { result: { bitcoin: { usd: cg } } }, receipt: R("2") }),
+  6121: () => ({ body: { result: { price_usd: tx } }, receipt: R("1") }),
+  3171: () => ({ body: { result: { bitcoin: { usd: cg } } }, receipt: R("2") }),
   // Kraken's miner answer nests once more: body.result.result = { PAIR: { c: [price] } }
-  190076: () => ({ body: { result: { result: { XXBTZUSD: { c: [String(kr)] } } } }, receipt: R("3") }),
+  4683: () => ({ body: { result: { result: { XXBTZUSD: { c: [String(kr)] } } } }, receipt: R("3") }),
 });
 
 test("F1/F2 root fix: no aggregator or paid server parses child stdout any more", () => {
@@ -72,22 +72,22 @@ test("priceCheck: agreeing sources ALLOW, >2% spread BLOCKs, no quorum HOLDs", a
   assert.equal(block.verdict, "BLOCK");
   const noQuorum = await priceCheck(stubPay({
     ...priceHandlers(100, 100, 100),
-    190076: () => ({ status: 500, body: null }),
+    4683: () => ({ status: 500, body: null }),
   }), { asset: "bitcoin" });
   assert.equal(noQuorum.verdict, "HOLD");
 });
 
 test("linkScan: 2 flags BLOCK, all clean ALLOW; malformed receipt header is rejected (F2)", async () => {
   const clean = await linkScan(stubPay({
-    20260828: () => ({ body: { result: { verdict: "Safe" } }, receipt: R("a") }),
+    6255: () => ({ body: { result: { verdict: "Safe" } }, receipt: R("a") }),
     5001: () => ({ body: { result: { verdict: "safe" } }, receipt: R("b") }),
-    7334: () => ({ body: { result: { safe: true, risk: "none" } }, receipt: R("c") }),
+    5386: () => ({ body: { result: { safe: true, risk: "none" } }, receipt: R("c") }),
   }), { url: "https://github.com" });
   assert.equal(clean.verdict, "ALLOW");
   const flagged = await linkScan(stubPay({
-    20260828: () => ({ body: { result: { verdict: "listed" } }, receipt: R("a") }),
+    6255: () => ({ body: { result: { verdict: "listed" } }, receipt: R("a") }),
     5001: () => ({ body: { result: { verdict: "malicious" } }, receipt: "0x1234" }),
-    7334: () => ({ body: { result: { safe: true, risk: "none" } }, receipt: R("c") }),
+    5386: () => ({ body: { result: { safe: true, risk: "none" } }, receipt: R("c") }),
   }), { url: "https://example.com" });
   assert.equal(flagged.verdict, "BLOCK");
   assert.equal(flagged.results[1].receipt, null, "malformed receipt must not be accepted");
@@ -100,9 +100,9 @@ test("linkScan: 2 flags BLOCK, all clean ALLOW; malformed receipt header is reje
 test("F5: a listed name typed lowercase/padded is still caught via case variants", async () => {
   const seen = [];
   const pay = stubPay({
-    78021: (p) => ({ body: { result: { on_list: p.entity === "Laden" ? 1 : 0 } }, receipt: R("4") }),
-    78022: (p) => ({ body: { result: { on_list: p.entity === "Laden" ? 1 : 0 } }, receipt: R("5") }),
-    731002: () => ({ body: { result: { label: "CLEAR" } }, receipt: R("6") }),
+    5433: (p) => ({ body: { result: { on_list: p.entity === "Laden" ? 1 : 0 } }, receipt: R("4") }),
+    2860: (p) => ({ body: { result: { on_list: p.entity === "Laden" ? 1 : 0 } }, receipt: R("5") }),
+    5298: () => ({ body: { result: { label: "CLEAR" } }, receipt: R("6") }),
   }, seen);
   const r = await sanctionsScreen(pay, { entity: "  laden  " });
   assert.equal(r.entity, "laden", "entity is trimmed + whitespace-collapsed");
@@ -112,9 +112,9 @@ test("F5: a listed name typed lowercase/padded is still caught via case variants
 
 test("F7: Counterproof HIT with failed lists says the lists are unavailable, never 'clear'", async () => {
   const r = await sanctionsScreen(stubPay({
-    78021: () => ({ status: 500, body: null }),
-    78022: () => ({ status: 500, body: null }),
-    731002: () => ({ body: { result: { label: "BLOCK" } }, receipt: R("6") }),
+    5433: () => ({ status: 500, body: null }),
+    2860: () => ({ status: 500, body: null }),
+    5298: () => ({ body: { result: { label: "BLOCK" } }, receipt: R("6") }),
   }), { entity: "Roman Abramovich" });
   assert.equal(r.verdict, "HOLD");
   assert.ok(!r.reason.includes("lists clear"), `misleading reason survived: ${r.reason}`);
@@ -131,14 +131,14 @@ test("F6 contractAudit: honeypot BLOCKs, clean + verified ALLOWs, unverified HOL
   const sourcify = (match) => ({
     body: { result: { match, runtimeMatch: match, creationMatch: match } }, receipt: R("8"),
   });
-  const clean = await contractAudit(stubPay({ 200001: () => goPlus(), 200002: () => sourcify("match") }),
+  const clean = await contractAudit(stubPay({ 4819: () => goPlus(), 4820: () => sourcify("match") }),
     { address: USDT, chain: "ethereum" });
   assert.equal(clean.verdict, "ALLOW");
-  const honey = await contractAudit(stubPay({ 200001: () => goPlus({ is_honeypot: "1" }), 200002: () => sourcify("match") }),
+  const honey = await contractAudit(stubPay({ 4819: () => goPlus({ is_honeypot: "1" }), 4820: () => sourcify("match") }),
     { address: USDT, chain: "ethereum" });
   assert.equal(honey.verdict, "BLOCK");
   assert.ok(honey.reason.includes("honeypot"));
-  const unv = await contractAudit(stubPay({ 200001: () => goPlus(), 200002: () => sourcify("none") }),
+  const unv = await contractAudit(stubPay({ 4819: () => goPlus(), 4820: () => sourcify("none") }),
     { address: USDT, chain: "ethereum" });
   assert.equal(unv.verdict, "HOLD");
 });
@@ -146,17 +146,17 @@ test("F6 contractAudit: honeypot BLOCKs, clean + verified ALLOWs, unverified HOL
 test("fullPreflight: worst-of-legs, now including the contract audit leg (F6)", async () => {
   const pay = stubPay({
     ...priceHandlers(100, 100.1, 100.2),
-    78021: () => ({ body: { result: { on_list: 0 } }, receipt: R("4") }),
-    78022: () => ({ body: { result: { on_list: 0 } }, receipt: R("5") }),
-    731002: () => ({ body: { result: { label: "CLEAR" } }, receipt: R("6") }),
-    20260828: () => ({ body: { result: { verdict: "Safe" } }, receipt: R("a") }),
+    5433: () => ({ body: { result: { on_list: 0 } }, receipt: R("4") }),
+    2860: () => ({ body: { result: { on_list: 0 } }, receipt: R("5") }),
+    5298: () => ({ body: { result: { label: "CLEAR" } }, receipt: R("6") }),
+    6255: () => ({ body: { result: { verdict: "Safe" } }, receipt: R("a") }),
     5001: () => ({ body: { result: { verdict: "safe" } }, receipt: R("b") }),
-    7334: () => ({ body: { result: { safe: true, risk: "none" } }, receipt: R("c") }),
-    200001: () => ({ body: { result: { result: { [USDT.toLowerCase()]: {
+    5386: () => ({ body: { result: { safe: true, risk: "none" } }, receipt: R("c") }),
+    4819: () => ({ body: { result: { result: { [USDT.toLowerCase()]: {
       token_name: "T", token_symbol: "T", holder_count: "1", is_open_source: "1",
       is_honeypot: "1", buy_tax: "0", sell_tax: "0",
     } } } }, receipt: R("7") }),
-    200002: () => ({ body: { result: { match: "match", runtimeMatch: "match", creationMatch: "match" } }, receipt: R("8") }),
+    4820: () => ({ body: { result: { match: "match", runtimeMatch: "match", creationMatch: "match" } }, receipt: R("8") }),
   });
   const r = await fullPreflight(pay, { asset: "bitcoin", counterparty: "Acme Bakery", url: "https://github.com", contract: USDT });
   assert.equal(r.checks.length, 4);

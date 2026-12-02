@@ -68,3 +68,13 @@ test("wallet-only screen ALLOWs a clean wallet and states the scope", async () =
 test("screen with neither name nor wallet throws", async () => {
   await assert.rejects(() => sanctionsScreen(null, {}), /required/);
 });
+
+test("a hung miner times out into a failed leg and the screen HOLDs (2026-12-02 stall)", async () => {
+  const hangingPay = (url, init) => new Promise((_, rej) => {
+    init.signal.addEventListener("abort", () => rej(new Error("The operation was aborted due to timeout")));
+  });
+  const r = await sanctionsScreen(hangingPay, { entity: "Laden", askTimeoutMs: 50 });
+  assert.equal(r.verdict, "HOLD");
+  assert.match(r.reason, /unavailable, cannot clear/);
+  assert.equal(r.paid_answers, 0);
+});
