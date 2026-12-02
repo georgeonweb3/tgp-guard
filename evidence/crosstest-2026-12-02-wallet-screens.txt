@@ -1,0 +1,15 @@
+=== Brightline wallet-only screen 2026-12-02T10:20:07Z ===
+
+"(wallet only)" wallet 6wjqWWra8ombzaw6VHrG5xpQ972jCYF6bbHiFCbWmr4U  =>  BLOCK
+wallet is OFAC-listed: 6wjqWWra8ombzaw6VHrG5xpQ972jCYF6bbHiFCbWmr4U is an OFAC SDN digital currency address (SOL) of SHPS Shelbit Shelbit Exchange, SDN entry 58287
+
+OFAC SDN wallet list         LISTED  receipt none
+                             6wjqWWra8ombzaw6VHrG5xpQ972jCYF6bbHiFCbWmr4U is an OFAC SDN digital currency address (SOL) of SHPS Shelbit Shelbit Exchange, SDN entry 58287
+
+=== Lazarus wallet-only screen ===
+
+"(wallet only)" wallet 0x098B716B8Aaf21512996dC57EB0615e2383E2f96  =>  BLOCK
+wallet is OFAC-listed: 0x098B716B8Aaf21512996dC57EB0615e2383E2f96 is an OFAC SDN digital currency address (ETH) of Lazarus Group Hidden Cobra Office 91 Guardians of Peace, SDN entry 27307
+
+OFAC SDN wallet list         LISTED  receipt none
+                             0x098B716B8Aaf21512996dC57EB0615e2383E2f96 is an OFAC SDN digital currency address (ETH) of Lazarus Group Hidden Cobra Office 91 Guardians of Peace, SDN entry 27307

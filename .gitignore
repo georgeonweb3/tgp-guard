@@ -1,3 +1,6 @@
 .env
 node_modules/
 anjoman-api-key
+
+# raw OFAC downloads (regenerable, 129MB) — the extracted list in data/ is the committed artifact
+evidence/sdn/*.xml

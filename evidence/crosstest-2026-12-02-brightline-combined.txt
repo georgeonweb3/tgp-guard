@@ -1,0 +1,11 @@
+
+"Brightline Data Services" wallet 6wjqWWra8ombzaw6VHrG5xpQ972jCYF6bbHiFCbWmr4U  =>  BLOCK
+wallet is OFAC-listed: 6wjqWWra8ombzaw6VHrG5xpQ972jCYF6bbHiFCbWmr4U is an OFAC SDN digital currency address (SOL) of SHPS Shelbit Shelbit Exchange, SDN entry 58287; name lists unavailable (OFAC SDN + UN Consolidated + Counterproof) — this verdict rests on the wallet hit alone
+
+OFAC SDN                     FAILED  HTTP 400
+UN Consolidated              FAILED  HTTP 400
+OFAC SDN (lowercase)         FAILED  HTTP 400
+UN Consolidated (lowercase)  FAILED  HTTP 400
+Counterproof (US/UN/EU/UK)   FAILED  HTTP 400
+OFAC SDN wallet list         LISTED  receipt none
+                             6wjqWWra8ombzaw6VHrG5xpQ972jCYF6bbHiFCbWmr4U is an OFAC SDN digital currency address (SOL) of SHPS Shelbit Shelbit Exchange, SDN entry 58287

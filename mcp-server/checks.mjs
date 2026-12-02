@@ -18,6 +18,9 @@
 import { x402Client, wrapFetchWithPayment } from "@x402/fetch";
 import { registerExactEvmScheme } from "@x402/evm/exact/client";
 import { privateKeyToAccount } from "viem/accounts";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
 
 export const DEVNODE = "https://devnode.telegraphprotocol.com";
 export const PAYMENT_ASSET = "0xcc194e1a843B658526D0D5C431f670028582Ae17";
@@ -134,22 +137,75 @@ function caseVariants(name) {
 }
 
 const LIST_BASE = (name) =>
-  name.startsWith("OFAC") ? "OFAC SDN" : name.startsWith("UN") ? "UN Consolidated" : "Counterproof";
+  name === "OFAC SDN wallet list" ? "OFAC SDN wallet"
+  : name.startsWith("OFAC") ? "OFAC SDN" : name.startsWith("UN") ? "UN Consolidated" : "Counterproof";
 
-export async function sanctionsScreen(pay, { entity: rawEntity, down = false } = {}) {
-  const entity = typeof rawEntity === "string" ? rawEntity.trim().replace(/\s+/g, " ") : "";
-  if (!entity) throw new Error("entity (name) is required");
-  const variants = caseVariants(entity);
-  const lists = [];
-  for (const v of variants) {
-    const tag = v === entity ? "" : v === entity.toLowerCase() ? " (lowercase)" : " (Title Case)";
-    lists.push({ name: `OFAC SDN${tag}`, id: "78021", method: "GET", endpoint: "/query", payload: { entity: v },
-      parse: (b) => { const h = b.result?.on_list; return h === 1 ? "HIT" : h === 0 ? "CLEAR" : "BAD"; } });
-    lists.push({ name: `UN Consolidated${tag}`, id: down ? "999999999" : "78022", method: "GET", endpoint: "/query", payload: { entity: v },
-      parse: (b) => { const h = b.result?.on_list; return h === 1 ? "HIT" : h === 0 ? "CLEAR" : "BAD"; } });
+// ------------------------------------------------------- wallet screen --
+// Added 2026-12-02 after PYTHON's cross-test case in Telegraph #hackathon:
+// a clean name ("Brightline Data Services") paired with an OFAC-listed
+// Solana wallet. Name-only screening cleared it; the wallet is the risk.
+// This leg screens a wallet address against OFAC's published SDN digital
+// currency addresses (data/sdn-crypto-addresses.json, extracted from
+// SDN_ADVANCED.XML — see tools/extract-sdn-addresses.py). It is a local,
+// deterministic exact-match check: no miner, no payment, no receipt hash.
+// The evidence for a HIT is the SDN entry itself (party + FixedRef), and
+// the list file carries its source URL, retrieval date and the sha256 of
+// the OFAC source file. EVM hex addresses match case-insensitively;
+// base58 addresses (Solana, BTC) are case-sensitive and match verbatim.
+// Fail-closed: if the list cannot be loaded, the leg reports ok:false and
+// the screen HOLDs instead of clearing a wallet it never checked.
+let sdnWalletList = null; // { meta, byKey: Map<normalized, entry> }
+function loadSdnWalletList() {
+  if (sdnWalletList) return sdnWalletList;
+  const here = dirname(fileURLToPath(import.meta.url));
+  const raw = readFileSync(join(here, "..", "data", "sdn-crypto-addresses.json"), "utf8");
+  const data = JSON.parse(raw);
+  const byKey = new Map();
+  for (const [addr, entry] of Object.entries(data.addresses || {})) {
+    byKey.set(normalizeWallet(addr), { address: addr, ...entry });
   }
-  lists.push({ name: "Counterproof (US/UN/EU/UK)", id: "731002", method: "GET", endpoint: "/screen", payload: { q: entity },
-    parse: (b) => { const l = b.result?.label; return l === "BLOCK" ? "HIT" : l === "REVIEW" ? "REVIEW" : l === "CLEAR" ? "CLEAR" : "BAD"; } });
+  if (!byKey.size) throw new Error("SDN wallet list is empty");
+  sdnWalletList = { meta: { retrieved: data.retrieved, count: data.count, source: data.source }, byKey };
+  return sdnWalletList;
+}
+
+function normalizeWallet(w) {
+  const t = String(w).trim();
+  return /^0x[0-9a-fA-F]+$/.test(t) ? t.toLowerCase() : t;
+}
+
+export function walletScreen(wallet) {
+  const w = typeof wallet === "string" ? wallet.trim() : "";
+  if (!w) return { name: "OFAC SDN wallet list", ok: false, error: "empty wallet" };
+  let list;
+  try { list = loadSdnWalletList(); }
+  catch (e) { return { name: "OFAC SDN wallet list", ok: false, error: `wallet list unavailable: ${String(e.message).slice(0, 100)}` }; }
+  const hit = list.byKey.get(normalizeWallet(w));
+  if (hit) {
+    return { name: "OFAC SDN wallet list", ok: true, verdict: "HIT", receipt: null,
+      detail: `${hit.address} is an OFAC SDN digital currency address (${hit.currency.replace("Digital Currency Address - ", "")}) of ${hit.party}, SDN entry ${hit.fixedRef}` };
+  }
+  return { name: "OFAC SDN wallet list", ok: true, verdict: "CLEAR", receipt: null,
+    detail: `no exact match among ${list.meta.count} OFAC SDN digital currency addresses (list retrieved ${list.meta.retrieved})` };
+}
+
+export async function sanctionsScreen(pay, { entity: rawEntity, wallet = null, down = false } = {}) {
+  const entity = typeof rawEntity === "string" ? rawEntity.trim().replace(/\s+/g, " ") : "";
+  const walletStr = typeof wallet === "string" && wallet.trim() ? wallet.trim() : null;
+  if (!entity && !walletStr) throw new Error("entity (name) or wallet is required");
+  const variants = entity ? caseVariants(entity) : [];
+  const lists = [];
+  if (entity) {
+    for (const v of variants) {
+      const tag = v === entity ? "" : v === entity.toLowerCase() ? " (lowercase)" : " (Title Case)";
+      lists.push({ name: `OFAC SDN${tag}`, id: "78021", method: "GET", endpoint: "/query", payload: { entity: v },
+        parse: (b) => { const h = b.result?.on_list; return h === 1 ? "HIT" : h === 0 ? "CLEAR" : "BAD"; } });
+      lists.push({ name: `UN Consolidated${tag}`, id: down ? "999999999" : "78022", method: "GET", endpoint: "/query", payload: { entity: v },
+        parse: (b) => { const h = b.result?.on_list; return h === 1 ? "HIT" : h === 0 ? "CLEAR" : "BAD"; } });
+    }
+    lists.push({ name: "Counterproof (US/UN/EU/UK)", id: "731002", method: "GET", endpoint: "/screen", payload: { q: entity },
+      parse: (b) => { const l = b.result?.label; return l === "BLOCK" ? "HIT" : l === "REVIEW" ? "REVIEW" : l === "CLEAR" ? "CLEAR" : "BAD"; } });
+  }
   const results = await Promise.all(lists.map(async (l) => {
     try {
       const { status, receipt, signal, body } = await ask(pay, l.id, l.method, l.endpoint, l.payload);
@@ -159,24 +215,39 @@ export async function sanctionsScreen(pay, { entity: rawEntity, down = false } =
       return { name: l.name, ok: true, verdict, receipt, signal };
     } catch (e) { return { name: l.name, ok: false, error: String(e.message).slice(0, 120) }; }
   }));
+  // Wallet leg (local, deterministic, unpaid): an exact SDN address hit
+  // BLOCKs on its own — a clean name does not clear a listed wallet.
+  let walletResult = null;
+  if (walletStr) {
+    walletResult = walletScreen(walletStr);
+    results.push(walletResult);
+  }
   const answered = results.filter((r) => r.ok);
-  const listHits = answered.filter((r) => r.verdict === "HIT" && !r.name.startsWith("Counterproof"));
+  const listHits = answered.filter((r) => r.verdict === "HIT" && !r.name.startsWith("Counterproof") && !r.name.startsWith("OFAC SDN wallet"));
+  const walletHit = walletResult && walletResult.ok && walletResult.verdict === "HIT" ? walletResult : null;
+  const walletFailed = walletResult && !walletResult.ok ? walletResult : null;
   const cp = answered.find((r) => r.name.startsWith("Counterproof"));
   // A list counts as failed only if NONE of its case variants answered.
-  const failedLists = ["OFAC SDN", "UN Consolidated", "Counterproof"]
+  // Name lists are only expected when a name was supplied.
+  const failedLists = (entity ? ["OFAC SDN", "UN Consolidated", "Counterproof"] : [])
     .filter((base) => !results.some((r) => r.ok && LIST_BASE(r.name) === base));
   const failedNote = failedLists.length ? `${failedLists.join(" + ")} unavailable` : null;
   let verdict, reason;
-  if (listHits.length) { verdict = "BLOCK"; reason = `listed on: ${listHits.map((h) => h.name).join(", ")}` + (cp && cp.verdict !== "HIT" ? ` (Counterproof second opinion: ${cp.verdict})` : ""); }
+  if (walletHit) { verdict = "BLOCK"; reason = `wallet is OFAC-listed: ${walletHit.detail}` + (listHits.length ? `; name also listed on: ${listHits.map((h) => h.name).join(", ")}` : !entity ? "" : failedLists.length ? `; name lists unavailable (${failedLists.join(" + ")}) — this verdict rests on the wallet hit alone` : "; the name itself screens clean — the wallet is the risk"); }
+  else if (listHits.length) { verdict = "BLOCK"; reason = `listed on: ${listHits.map((h) => h.name).join(", ")}` + (cp && cp.verdict !== "HIT" ? ` (Counterproof second opinion: ${cp.verdict})` : ""); }
   // F7: never say the lists are "clear" when they actually failed — report
   // the failed lists honestly. The verdict stays HOLD (safe); only the
   // reason was misleading.
   else if (cp && cp.verdict === "HIT") { verdict = "HOLD"; reason = `Counterproof flags a possible match (US/UN/EU/UK fuzzy screen); ${failedNote ? `${failedNote} — could not clear` : "OFAC/UN lists clear"} — human review before acting`; }
   else if (cp && cp.verdict === "REVIEW") { verdict = "HOLD"; reason = `Counterproof REVIEW (possible near-match); ${failedNote ? `${failedNote} — could not clear` : "OFAC/UN lists clear"} — human review before acting`; }
   else if (failedLists.length) { verdict = "HOLD"; reason = `${failedLists.join(" + ")} unavailable, cannot clear`; }
-  else { verdict = "ALLOW"; reason = "no match on any list for this name (case variants checked; name-only screening, not full KYC)"; }
+  else if (walletFailed) { verdict = "HOLD"; reason = `wallet could not be screened (${walletFailed.error}), cannot clear`; }
+  else if (!entity) { verdict = "ALLOW"; reason = `wallet screened: ${walletResult.detail} (exact-match address screening only)`; }
+  else { verdict = "ALLOW"; reason = walletStr
+    ? `no match on any list for this name (case variants checked) and wallet screened: ${walletResult.detail} (name + exact-match wallet screening, not full KYC)`
+    : "no match on any list for this name (case variants checked; name-only screening, no wallet supplied — wallet not screened)"; }
   const paid = paidCount(results);
-  return { check: "sanctions", entity, entity_variants: variants, verdict, reason, paid_answers: paid, cost_usd: paid * PRICE_PER_ANSWER_USD, results };
+  return { check: "sanctions", entity: entity || null, wallet: walletStr, entity_variants: variants, verdict, reason, paid_answers: paid, cost_usd: paid * PRICE_PER_ANSWER_USD, results };
 }
 
 // ----------------------------------------------------------------- link ---
@@ -295,13 +366,13 @@ export async function contractAudit(pay, { address, chain = "ethereum", down = f
 // --------------------------------------------------------- full preflight ---
 const RANK = { ALLOW: 0, HOLD: 1, BLOCK: 2 };
 
-export async function fullPreflight(pay, { asset = null, quote = null, counterparty = null, url = null, contract = null, chain = "ethereum", down = false } = {}) {
-  if (!asset && !counterparty && !url && !contract) {
-    throw new Error("at least one of asset, counterparty, url, contract is required");
+export async function fullPreflight(pay, { asset = null, quote = null, counterparty = null, wallet = null, url = null, contract = null, chain = "ethereum", down = false } = {}) {
+  if (!asset && !counterparty && !wallet && !url && !contract) {
+    throw new Error("at least one of asset, counterparty, wallet, url, contract is required");
   }
   const jobs = [];
   if (asset) jobs.push(priceCheck(pay, { asset, quote, down }));
-  if (counterparty) jobs.push(sanctionsScreen(pay, { entity: counterparty, down }));
+  if (counterparty || wallet) jobs.push(sanctionsScreen(pay, { entity: counterparty, wallet, down }));
   if (url) jobs.push(linkScan(pay, { url, down }));
   if (contract) jobs.push(contractAudit(pay, { address: contract, chain, down }));
   const checks = await Promise.all(jobs);
