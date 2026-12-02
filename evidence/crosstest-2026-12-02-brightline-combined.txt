@@ -1,11 +1,12 @@
+=== Brightline combined 2026-12-02T11:25:06Z ===
 
 "Brightline Data Services" wallet 6wjqWWra8ombzaw6VHrG5xpQ972jCYF6bbHiFCbWmr4U  =>  BLOCK
-wallet is OFAC-listed: 6wjqWWra8ombzaw6VHrG5xpQ972jCYF6bbHiFCbWmr4U is an OFAC SDN digital currency address (SOL) of SHPS Shelbit Shelbit Exchange, SDN entry 58287; name lists unavailable (OFAC SDN + UN Consolidated + Counterproof) — this verdict rests on the wallet hit alone
+wallet is OFAC-listed: 6wjqWWra8ombzaw6VHrG5xpQ972jCYF6bbHiFCbWmr4U is an OFAC SDN digital currency address (SOL) of SHPS Shelbit Shelbit Exchange, SDN entry 58287; the name itself screens clean — the wallet is the risk
 
-OFAC SDN                     FAILED  HTTP 400
-UN Consolidated              FAILED  HTTP 400
-OFAC SDN (lowercase)         FAILED  HTTP 400
-UN Consolidated (lowercase)  FAILED  HTTP 400
-Counterproof (US/UN/EU/UK)   FAILED  HTTP 400
+OFAC SDN                     no match  receipt 0xdf7753906af7a9dd88c64c791edcb7ea8667bd3f1bd39417368e2f0459a210f2
+UN Consolidated              no match  receipt 0xbe3283d134df9945be8f1c45a77198370bc7b26cda9a0fbfa5ff301c21a8b18b
+OFAC SDN (lowercase)         no match  receipt 0x053609ba6f4bccad4e87563b28858bb9fc85a0a84b66763bd6cb7c657308bd4d
+UN Consolidated (lowercase)  no match  receipt 0x96031913a5b62b9c0e9d693437fc397983160bee944dcb93343df7ea76e0f033
+Counterproof (US/UN/EU/UK)   no match  receipt 0x4bf6569c8b094a88212c968c66359d6098ab1f4b1ff3b8c277bec88598cdd8f8
 OFAC SDN wallet list         LISTED  receipt none
                              6wjqWWra8ombzaw6VHrG5xpQ972jCYF6bbHiFCbWmr4U is an OFAC SDN digital currency address (SOL) of SHPS Shelbit Shelbit Exchange, SDN entry 58287

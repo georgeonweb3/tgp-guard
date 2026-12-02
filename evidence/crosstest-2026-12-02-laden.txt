@@ -1,0 +1,10 @@
+=== Laden re-test 2026-12-02T11:24:18Z ===
+
+"Laden"  =>  BLOCK
+listed on: OFAC SDN, UN Consolidated, OFAC SDN (lowercase), UN Consolidated (lowercase) (Counterproof second opinion: REVIEW)
+
+OFAC SDN                     LISTED  receipt 0xb493522d9794f84f1e74df94e49376123d434e364f320d0cb65b6340e29d25da
+UN Consolidated              LISTED  receipt 0x977244f6751dec1361261ad35ed05d6ab503d175ebaca7d524e7e5a7bdf2b1bd
+OFAC SDN (lowercase)         LISTED  receipt 0x2da3e8002290cf1be8581d6c5eacbc81b1c89b6b64537b8d78a30d3ce55a3bc4
+UN Consolidated (lowercase)  LISTED  receipt 0xe2a9157a993e91c7e1b75fc3961e3a0a629ea98d4c3d81c918d3c3e60b0b51da
+Counterproof (US/UN/EU/UK)   REVIEW  receipt 0x08366af1f353916f4a1fe414f59553a9b58c679a3d340cd83f8b49b2a0f71942
