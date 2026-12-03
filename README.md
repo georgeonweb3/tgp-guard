@@ -6,6 +6,8 @@ Network: Ethereum Sepolia testnet (eip155:11155111), x402, ~$0.01 per answer, vi
 
 > Season II refresh (2026-11-03): the devnode moved from Base Sepolia to Ethereum Sepolia since Season I, and @x402 v2.28 rejects non-default assets unless they are allowlisted. The client now calls setSpendControls() with the payment token allowlisted and capped at exactly 10000 atomic units ($0.01) per payment. CoinGecko miner 21002 was retired by the network and replaced with 32001 (same /query interface). ProofGate 7402 was also retired; on 2026-11-03 a systematic probe of all 19 URL_SCAN miners in the directory found a qualifying third voter — PREFLIGHT Infrastructure Signals 20260828 (GET /url-safe) — and the link check returns full verdicts again (first 3/3-CLEAN ALLOWs the same day). Full probe record: LINKCHECK-FINDINGS.md. A fourth check was added the same day: contract audit (audit.mjs) buying GoPlus Security token-risk data and Sourcify source verification (SMART_CONTRACT_AUDIT). Live re-verification logs: evidence/season2-refresh/.
 >
+> Update (2026-12-02): the devnode retired its YAML miner IDs; all voters were remapped to registration IDs via the node's own `retired_miner_id` errors and re-verified live (table above uses registration IDs; older evidence logs carry the retired YAML IDs). A fellow builder's adversarial cross-test (clean name + OFAC-listed wallet) exposed a real gap the same day: tgp-guard now screens counterparty wallets against all 1,065 OFAC SDN crypto addresses (`--wallet` on preflight.mjs/screen.mjs; listed wallet BLOCKs even when the name is clean; list unloadable HOLDs). Every ask gained a 60s timeout so a hung miner fails its leg to HOLD. The $0.01 expenditure cap was proven live against two miners priced at $0.02/ask (refused before signing, 402 evidence saved). Tests 24/24. Full record: SUBMISSION.md, evidence/crosstest-2026-12-02-*.
+
 > Update (2026-11-11): the third link voter's verdict vocabulary drifted ("Safe" instead of "not_listed") and briefly turned every link check into a HOLD — fixed the same day in urlcheck.mjs, re-verified live (3/3 CLEAN ALLOW on github.com and example.com). The sanctions screen gained a second-opinion voter the same day: Counterproof 731002 screens US OFAC + UN + EU + UK lists in one ask (GET /screen); a Counterproof-only signal HOLDs for human review and never overrides an OFAC/UN hit. Fresh full-preflight ALLOW re-verified 2026-11-11: 9 paid answers, ~$0.09.
 >
 > Update (2026-11-12): the Counterproof-only HOLD path is now live-tested. "Roman Abramovich" — listed on the EU and UK lists only (verified at EUR-Lex and OFSI; absent from the OFAC SDN and UN Consolidated lists downloaded the same day) — returned HOLD: Counterproof REVIEW while OFAC + UN both cleared. Full record: evidence/counterproof-hold-2026-11-12.md.
@@ -15,10 +17,11 @@ Network: Ethereum Sepolia testnet (eip155:11155111), x402, ~$0.01 per answer, vi
 ## Checks (each fires multiple independent miners and compares)
 | Check | Intent | Miners | Rule |
 |---|---|---|---|
-| Price | CRYPTO_PRICE | TxLens 9002, CoinGecko 32001, Kraken 190076 | spread >0.5% HOLD, >2% BLOCK; quote >1% off median BLOCK |
-| Sanctions | SANCTIONS_SCREENING_MATCH | OFAC SDN 78021, UN list 78022, Counterproof 731002 (US/UN/EU/UK second opinion) | any OFAC/UN hit BLOCK; Counterproof-only hit or REVIEW HOLD; list unavailable HOLD |
-| Link | URL_SCAN | URL Sentinel 5001, NetWire 7334, PREFLIGHT 20260828 (replaced ProofGate 7402, retired) | 2+ flags BLOCK; 1 flag or unknown HOLD |
-| Contract audit | SMART_CONTRACT_AUDIT | GoPlus Security 200001, Sourcify 200002 | critical risk flag (honeypot, >10% tax, unverified source…) BLOCK; risk data + verified source ALLOW; either source unable to assess HOLD |
+| Price | CRYPTO_PRICE | TxLens 6121, CoinGecko 3171, Kraken 4683 | spread >0.5% HOLD, >2% BLOCK; quote >1% off median BLOCK |
+| Sanctions | SANCTIONS_SCREENING_MATCH | OFAC SDN 5433, UN list 2860, Counterproof 5298 (US/UN/EU/UK second opinion) | any OFAC/UN hit BLOCK; Counterproof-only hit or REVIEW HOLD; list unavailable HOLD |
+| Wallet | OFAC SDN crypto addresses (local, 1,065) | data/sdn-crypto-addresses.json from OFAC SDN_ADVANCED.XML | listed wallet BLOCK; list unloadable HOLD |
+| Link | URL_SCAN | URL Sentinel 5001, NetWire 5386, PREFLIGHT 6255 (replaced ProofGate 7402, retired) | 2+ flags BLOCK; 1 flag or unknown HOLD |
+| Contract audit | SMART_CONTRACT_AUDIT | GoPlus Security 4819, Sourcify 4820 | critical risk flag (honeypot, >10% tax, unverified source…) BLOCK; risk data + verified source ALLOW; either source unable to assess HOLD |
 
 Fails closed: a missing source never produces ALLOW (price quorum 2-of-3 only with --quorum2).
 
