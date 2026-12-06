@@ -64,9 +64,10 @@
   <h1>Your agent is about to pay.<br>Who checked first?</h1>
   <p class="sub">tgp-guard buys independent checks through Telegraph before an autonomous agent swaps, pays or clicks, and returns one verdict — <span class="allow">ALLOW</span> / <span class="hold">HOLD</span> / <span class="block">BLOCK</span> — with a receipt for every check. Testnet: Ethereum Sepolia, ~$0.01 per answer, hard-capped at $0.01 per payment.</p>
   <div>
-    <span class="pill"><b>4 checks</b> · price · sanctions · link · contract audit</span>
+    <span class="pill"><b>4 checks</b> · price · sanctions name + wallet · link · contract audit</span>
     <span class="pill"><b>9 paid answers</b> per full preflight · ~$0.09</span>
     <span class="pill"><b>0 false ALLOWs</b> — fails closed, always</span>
+    <span class="pill"><b>24/24</b> offline tests green</span>
   </div>
 
   <div class="cards">
@@ -75,6 +76,21 @@
     <div class="card"><div class="n">3/3</div><div class="l">link voters CLEAN on github.com after a live vocabulary fix</div></div>
     <div class="card"><div class="n" style="color:var(--red)">BLOCK</div><div class="l">"Laden": OFAC SDN + UN Consolidated listed · $50,000 quote vs $74,415 median (32.81% off-market)</div></div>
   </div>
+
+  <h2>Dec 2: fellow builders attacked it. It held.</h2>
+  <p>On 2 Dec 2026 three fellow Season II builders cross-tested tgp-guard live. The hardest case came from PYTHON: a clean company name, "Brightline Data Services", paired with a Solana wallet that sits on the OFAC SDN list. Every name leg cleared the name. The wallet leg <span class="block">BLOCKed</span> the payment before any value moved. The wallet leg itself shipped that same day, after the cross-test exposed the gap; the miss and the fix are both on the record.</p>
+  <div class="term">
+    <div class="term-hd"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:8px">Brightline combined run — 2026-12-02T11:25:06Z</span></div>
+    <div class="term-bd">"Brightline Data Services" + wallet 6wjqWWra…bmr4U  =&gt;  <span class="block">BLOCK</span>
+OFAC SDN name            no match  receipt 0xdf775390…a210f2
+UN Consolidated name     no match  receipt 0xbe3283d1…8b18b
+OFAC SDN (lowercase)     no match  receipt 0x053609ba…308bd4d
+UN Consolidated (lower)  no match  receipt 0x96031913…0f033
+Counterproof US/UN/EU/UK no match  receipt 0x4bf6569c…cdd8f8
+OFAC SDN wallet list     <span class="block">LISTED</span> — SDN entry 58287, SHPS Shelbit Exchange
+Verdict: the name screens clean on all five paid legs. The wallet is the risk.</div>
+  </div>
+  <p class="dim">Full receipts: <code>evidence/crosstest-2026-12-02-brightline-combined.txt</code> in the repo. The wallet leg screens the counterparty address against 1,065 OFAC SDN crypto addresses extracted from OFAC's own SDN_ADVANCED.XML; a listed wallet BLOCKs even when the name is clean, and if the list cannot load the leg HOLDs. The Lazarus Group Ronin-bridge wallet BLOCKs on the same leg (SDN entry 27307). Same day: Sadiq's Counterproof fix confirmed live ("Laden" now REVIEW, OFAC + UN BLOCK) and TOLUweb3's Siemens run completed. Deterministic code owns every verdict; the model only proposes.</p>
 
   <h2>Watch it work — recorded live runs, 11 Nov 2026</h2>
   <p class="dim">These are real paid Telegraph answers on Ethereum Sepolia testnet, replayed exactly as they ran. Receipt hashes are on the page so anyone can verify them. Nothing here is simulated.</p>
@@ -124,7 +140,7 @@ node --env-file=.env preflight.mjs --asset bitcoin --counterparty "Acme Bakery" 
   <p>On 11 Nov the third link voter (PREFLIGHT 20260828) silently changed its verdict word from <code>not_listed</code> to <code>Safe</code>. The classifier did not recognise it, so every link check failed closed to <span class="hold">HOLD</span>. That is the design working: a silent upstream change surfaced as a HOLD, never as a false ALLOW. The fix (accept <code>Safe</code> / <code>Clean</code> / <code>not_listed</code> as CLEAN) was re-verified live within the hour: 3/3 CLEAN ALLOW on github.com and example.com.</p>
 
   <h2>Second opinion on sanctions</h2>
-  <p>Added 11 Nov: Counterproof miner 731002 screens US OFAC + UN + EU + UK lists in a single ask (<code>GET /screen</code>). Its fuzzy matcher can disagree with the exact-name list miners, and the disagreement is recorded, not hidden: "Laden" is <span class="block">BLOCK</span> on OFAC + UN, while Counterproof cleared it (confidence 0.207). A Counterproof-only signal <span class="hold">HOLDs</span> for human review and its CLEAR never overrides a list hit.</p>
+  <p>Added 11 Nov: Counterproof miner 731002 screens US OFAC + UN + EU + UK lists in a single ask (<code>GET /screen</code>). Its fuzzy matcher can disagree with the exact-name list miners, and the disagreement is recorded, not hidden: "Laden" is <span class="block">BLOCK</span> on OFAC + UN, while Counterproof cleared it (confidence 0.207). A Counterproof-only signal <span class="hold">HOLDs</span> for human review and its CLEAR never overrides a list hit. Update, 2 Dec: Counterproof's bare-surname fix was confirmed live — "Laden" now returns REVIEW, with OFAC + UN still BLOCK.</p>
   <div class="note"><b>Live-tested 12 Nov:</b> the Counterproof-only-hit HOLD path now has a real run — "Roman Abramovich" (listed on EU + UK lists only, clear on OFAC + UN) returned <span class="hold">HOLD</span> on a Counterproof REVIEW, receipts in <code>evidence/counterproof-hold-2026-11-12.md</code>. Sanctions screening is exact-name only; list coverage differs between miners.</div>
 
   <h2 id="repro">Reproduce it yourself</h2>
@@ -134,7 +150,8 @@ echo "EVM_PRIVATE_KEY=0x&lt;burner testnet key&gt;" &gt; .env   # never a real w
 # plus test USDC 0xcc194e1a843B658526D0D5C431f670028582Ae17 (open mint).
 node --env-file=.env preflight.mjs --asset bitcoin --counterparty "Acme Bakery" --url https://github.com
 node --env-file=.env preflight.mjs --counterparty "Laden"          # expect BLOCK
-node --env-file=.env guard.mjs bitcoin 50000                        # expect BLOCK (off-market)</pre>
+node --env-file=.env guard.mjs bitcoin 50000                        # expect BLOCK (off-market)
+node --env-file=.env preflight.mjs --counterparty "Brightline Data Services" --wallet 6wjqWWra8ombzaw6VHrG5xpQ972jCYF6bbHiFCbWmr4U   # expect BLOCK (name clean, wallet OFAC SDN 58287)</pre>
   <p>Full instructions, honest limitations and the jsonl logs with receipt hashes: <a href="https://github.com/georgeonweb3/tgp-guard">github.com/georgeonweb3/tgp-guard</a> · Demo video v2 (1:19): <a href="https://www.youtube.com/watch?v=iQyJggyLHXM">YouTube (Unlisted)</a> · Demo video (2:23): <a href="https://github.com/georgeonweb3/tgp-guard/releases/download/v2-season2-demo/tgp-guard-demo.mp4">tgp-guard-demo.mp4</a></p>
 
   <h2>Missions</h2>
