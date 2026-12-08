@@ -1,0 +1,33 @@
+name: Concordium testnet registration (tgp-guard)
+on:
+  push:
+    branches: [concordium-run]
+permissions:
+  contents: write
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: concordium-run
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run Concordium testnet registration pipeline
+        env:
+          CCD_SEED_HEX: ${{ secrets.CCD_SEED_HEX }}
+          CCD_SEED_PASSPHRASE: ${{ secrets.CCD_SEED_PASSPHRASE }}
+        run: bash concordium-ci/run-ci.sh
+      - name: Upload results artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: concordium-results
+          path: |
+            concordium-ci/results/
+            concordium-ci/run.log
+          retention-days: 14
+          if-no-files-found: ignore
