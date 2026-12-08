@@ -1,0 +1,81 @@
+{
+  "name": "tgp-guard",
+  "description": "Pre-flight guard for autonomous agents: verified identity badge, ERC-8004 Agent Card, x402 payments with owner trust controls (spending limits, allowed counterparties, approval rules), and accountability logs.",
+  "version": "1.0.0",
+  "url": "https://github.com/georgeonweb3/tgp-guard",
+  "protocolVersion": "0.3.0",
+  "preferredTransport": "JSON-RPC",
+  "provider": {
+    "organization": "George Agbe (georgeonweb3)",
+    "url": "https://github.com/georgeonweb3"
+  },
+  "capabilities": {
+    "extensions": [
+      {
+        "uri": "https://docs.concordium.com/a2a-extensions/concordium-badge/v1",
+        "description": "Verified by Concordium badge — on-chain agent identity in a CIS-8004 registry",
+        "required": false,
+        "params": {
+          "tokenAddress": "ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:JyP9XfLF1m7dASd2Ju44d",
+          "owner": {
+            "account": "ccd:4221332d34e1694168c2a0c0b3fd0f27:31UbTd3WJawpdB2wBKketB5bgYuD3nYurUmkquGYqimtbBbM9h"
+          },
+          "agentWallet": "ccd:4221332d34e1694168c2a0c0b3fd0f27:31UbTd3WJawpdB2wBKketB5bgYuD3nYurUmkquGYqimtbBbM9h",
+          "contracts": {
+            "cis8004": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0",
+            "cis8": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12801.0"
+          },
+          "verify": "Resolve tokenAddress via CIS-8004 agent_of; confirm owner + status=Active + card SHA-256 == metadata_hash.",
+          "verification": {
+            "service": "Concordium Agent Registry",
+            "verifyUrl": "https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9XfLF1m7dASd2Ju44d",
+            "mcp": "https://agent-registry-mcp.concordium.com/mcp",
+            "docs": "https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html"
+          }
+        }
+      }
+    ]
+  },
+  "defaultInputModes": [
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "text/plain"
+  ],
+  "skills": [
+    {
+      "id": "preflight-spend-guard",
+      "name": "Pre-flight spend guard",
+      "description": "Deterministic ALLOW / HOLD / BLOCK checks on agent payments before money moves: spend caps, allow/blocklists, approval thresholds, one-tap freeze.",
+      "tags": [
+        "spend-control",
+        "safety",
+        "x402"
+      ]
+    },
+    {
+      "id": "x402-payments",
+      "name": "x402 payments with owner trust controls",
+      "description": "Pays for agent services over x402 within owner-set budgets and counterparty rules.",
+      "tags": [
+        "x402",
+        "payments"
+      ]
+    },
+    {
+      "id": "accountability-logs",
+      "name": "Accountability logs",
+      "description": "Hash-chained decision logs for audit and EU AI Act record-keeping.",
+      "tags": [
+        "audit",
+        "accountability"
+      ]
+    }
+  ],
+  "registrations": [
+    {
+      "agentId": 1992,
+      "agentRegistry": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0"
+    }
+  ]
+}
