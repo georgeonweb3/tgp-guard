@@ -1,0 +1,31 @@
+[2026-12-08T00:25:06.398Z] seed generated and stored (chmod 600)
+[2026-12-08T00:25:14.184Z] verifier form fields: id_cred_pub, endpoint_version, id_cred_pub_signature, firstName, lastName, dob, idDocNo, idDocIssuedAt, idDocExpiresAt, nationalIdNo, taxIdNo, expiry, fail, fail_delay, sex
+[2026-12-08T00:25:15.690Z] testnet identity issued, idObject v0
+[2026-12-08T00:25:17.753Z] account address (from credId): 31UbTd3WJawpdB2wBKketB5bgYuD3nYurUmkquGYqimtbBbM9h
+[2026-12-08T00:25:18.113Z] credential deployment sent: https://ccdexplorer.io/testnet/transaction/155890132726fa2267da8c6a83ba36fae9c4007979c3754db55839e1533e4662
+[2026-12-08T00:25:23.486Z] cred finalized ok
+[2026-12-08T00:25:23.486Z] account: 31UbTd3WJawpdB2wBKketB5bgYuD3nYurUmkquGYqimtbBbM9h https://ccdexplorer.io/testnet/account/31UbTd3WJawpdB2wBKketB5bgYuD3nYurUmkquGYqimtbBbM9h
+[2026-12-08T00:25:23.708Z] balance CCD: 0
+[2026-12-08T00:25:24.300Z] GTU drop sent: 491fdfa2169a17931d1d7505eab7dde82be88b676ba7042d73d51586b86a72aa
+[2026-12-08T00:25:29.599Z] drop1 finalized ok
+[2026-12-08T00:25:29.812Z] balance CCD: 20000
+[2026-12-08T00:25:30.128Z] registry moduleRef: "000000200e57473715d1c2a364fa626b8783688db32b7fac9d0e2fc97043da91e1a7d3eb"
+[2026-12-08T00:25:30.767Z] schema fetched from chain, bytes: 11501
+[2026-12-08T00:25:31.096Z] register sent: 1d9a3b846235e79e1eb8fe5174c662aa4c791f11130e58bea3e97a588d6bf98e https://ccdexplorer.io/testnet/transaction/1d9a3b846235e79e1eb8fe5174c662aa4c791f11130e58bea3e97a588d6bf98e
+[2026-12-08T00:25:35.633Z] register finalized ok
+[2026-12-08T00:25:35.634Z] registered token_id: 1992 hex: c807000000000000
+[2026-12-08T00:25:35.635Z] badge token address: JyP9XfLF1m7dASd2Ju44d
+[2026-12-08T00:25:35.804Z] agentOf owner verified
+[2026-12-08T00:25:36.229Z] MCP get-badge-JSON status: 200
+[2026-12-08T00:25:36.229Z] agent card written locally; push to https://raw.githubusercontent.com/georgeonweb3/tgp-guard/main/concordium/agent-card.json then run phase2
+[2026-12-08T00:25:36.229Z] PHASE1 DONE. account: 31UbTd3WJawpdB2wBKketB5bgYuD3nYurUmkquGYqimtbBbM9h | token: 1992 | badge: JyP9XfLF1m7dASd2Ju44d
+[2026-12-08T00:25:36.229Z] register tx: https://ccdexplorer.io/testnet/transaction/1d9a3b846235e79e1eb8fe5174c662aa4c791f11130e58bea3e97a588d6bf98e
+[2026-12-08T00:26:23.607Z] served card sha256: 8f8db1549b2959407c6ab2419393df9148b033c4e93a36b70c78d380799227ec
+[2026-12-08T00:26:24.221Z] setAgentURI sent: aadc7ab5e8f1f465c72a74330547a6a4a70a70d877e5cfc65ba15785695cb6ac https://ccdexplorer.io/testnet/transaction/aadc7ab5e8f1f465c72a74330547a6a4a70a70d877e5cfc65ba15785695cb6ac
+[2026-12-08T00:26:29.525Z] pin finalized ok
+[2026-12-08T00:26:29.723Z] on-chain verify: {"owner_ok":true,"status_active":true,"uri_pinned":true,"hash_pinned":true}
+[2026-12-08T00:26:30.796Z] MCP check-badge: 200 {"token_id":1992,"token_address":"JyP9XfLF1m7dASd2Ju44d","agent_uri":"https://raw.githubusercontent.com/georgeonweb3/tgp-guard/main/concordium/agent-card.json","http_status":404,"card_sha256":"d5558cd419c8d46bdc958064cb97f963d1ea793866414c025906ec15033512ed","on_chain":{"owner_account":"31UbTd3WJawp
+[2026-12-08T00:26:30.796Z] MCP verify-agent-card: 200 {"network":"testnet","token_id":"1992","on_chain_uri":"https://raw.githubusercontent.com/georgeonweb3/tgp-guard/main/concordium/agent-card.json","on_chain_hash_hex":"8f8db1549b2959407c6ab2419393df9148b033c4e93a36b70c78d380799227ec","fetched":{"http_status":404,"byte_length":14,"sha256_hex":"d5558cd4
+[2026-12-08T00:26:30.797Z] PHASE2 DONE. badge: JyP9XfLF1m7dASd2Ju44d | token: 1992 | account: 31UbTd3WJawpdB2wBKketB5bgYuD3nYurUmkquGYqimtbBbM9h
+[2026-12-08T00:26:30.797Z] CCDExplorer account: https://ccdexplorer.io/testnet/account/31UbTd3WJawpdB2wBKketB5bgYuD3nYurUmkquGYqimtbBbM9h
+[2026-12-08T00:26:30.797Z] CCDExplorer register tx: https://ccdexplorer.io/testnet/transaction/1d9a3b846235e79e1eb8fe5174c662aa4c791f11130e58bea3e97a588d6bf98e

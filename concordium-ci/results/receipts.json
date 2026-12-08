@@ -1,0 +1,32 @@
+{
+ "account": "31UbTd3WJawpdB2wBKketB5bgYuD3nYurUmkquGYqimtbBbM9h",
+ "did": "did:ccd:testnet:acc:31UbTd3WJawpdB2wBKketB5bgYuD3nYurUmkquGYqimtbBbM9h",
+ "agentDid": "ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:JyP9XfLF1m7dASd2Ju44d",
+ "tokenId": "1992",
+ "tokenIdHex": "c807000000000000",
+ "badge": "JyP9XfLF1m7dASd2Ju44d",
+ "registry": "<12802,0>",
+ "cardUrl": "https://raw.githubusercontent.com/georgeonweb3/tgp-guard/main/concordium/agent-card.json",
+ "cardSha256": "8f8db1549b2959407c6ab2419393df9148b033c4e93a36b70c78d380799227ec",
+ "links": {
+  "account": "https://ccdexplorer.io/testnet/account/31UbTd3WJawpdB2wBKketB5bgYuD3nYurUmkquGYqimtbBbM9h",
+  "credentialDeployment": "https://ccdexplorer.io/testnet/transaction/155890132726fa2267da8c6a83ba36fae9c4007979c3754db55839e1533e4662",
+  "register": "https://ccdexplorer.io/testnet/transaction/1d9a3b846235e79e1eb8fe5174c662aa4c791f11130e58bea3e97a588d6bf98e",
+  "setAgentURI": "https://ccdexplorer.io/testnet/transaction/aadc7ab5e8f1f465c72a74330547a6a4a70a70d877e5cfc65ba15785695cb6ac",
+  "registryInstance": "https://ccdexplorer.io/testnet/instance/12802/0",
+  "agentCard": "https://raw.githubusercontent.com/georgeonweb3/tgp-guard/main/concordium/agent-card.json",
+  "checkBadge": "https://agent-registry-mcp.concordium.com/v1/check-badge/JyP9XfLF1m7dASd2Ju44d?network=testnet",
+  "verifyCard": "https://agent-registry-mcp.concordium.com/v1/verify-agent-card/JyP9XfLF1m7dASd2Ju44d?network=testnet",
+  "drops": [
+   "https://ccdexplorer.io/testnet/transaction/491fdfa2169a17931d1d7505eab7dde82be88b676ba7042d73d51586b86a72aa"
+  ]
+ },
+ "verify": {
+  "owner_ok": true,
+  "status_active": true,
+  "uri_pinned": true,
+  "hash_pinned": true
+ },
+ "mcpCheckBadge": "{\"token_id\":1992,\"token_address\":\"JyP9XfLF1m7dASd2Ju44d\",\"agent_uri\":\"https://raw.githubusercontent.com/georgeonweb3/tgp-guard/main/concordium/agent-card.json\",\"http_status\":404,\"card_sha256\":\"d5558cd419c8d46bdc958064cb97f963d1ea793866414c025906ec15033512ed\",\"on_chain\":{\"owner_account\":\"31UbTd3WJawpdB2wBKketB5bgYuD3nYurUmkquGYqimtbBbM9h\",\"status\":\"Active\",\"agent_uri\":\"https://raw.githubusercontent.com/georgeonweb3/tgp-guard/main/concordium/agent-card.json\",\"metadata_hash_hex\":\"8f8db1549b2959407c6ab2419393df9148b033c4e93a36b70c78d380799227ec\"},\"checks\":{\"on_chain_agent_found\":true,\"status_active\":true,\"has_agent_uri\":true,\"card_fetched\":false,\"hash_matches_on_chain\":false,\"badge_present\":false},\"badge_valid\":false,\"issues\":[{\"severity\":\"error\",\"field\":\"card_fetch\",\"message\":\"card URL did not return HTTP 200\",\"expected\":\"200\",\"actual\":\"404\"},{\"severity\":\"error\",\"field\":\"metadata_hash\",\"message\":\"card SHA-256 does not match the on-chain metadata_hash\",\"expected\":\"8f8db1549b2959407c6ab2419393df9148b033c4e93a36b70c78d380799227ec\",\"actual\":\"d5558cd419c8d46bdc958064cb97f963d1ea793866414c025906ec15033512ed\"},{\"severity\":\"error\",\"field\":\"card\",\"message\":\"card is not valid JSON\",\"expected\":\"a JSON object with a `concordium` block\"}],\"network\":\"testnet\",\"expected\":{\"chain\":\"ccd:4221332d34e1694168c2a0c0b3fd0f27\",\"contracts\":{\"cis8004\":\"12802,0\",\"cis8\":\"12801,0\"}}}",
+ "mcpVerifyCard": "{\"network\":\"testnet\",\"token_id\":\"1992\",\"on_chain_uri\":\"https://raw.githubusercontent.com/georgeonweb3/tgp-guard/main/concordium/agent-card.json\",\"on_chain_hash_hex\":\"8f8db1549b2959407c6ab2419393df9148b033c4e93a36b70c78d380799227ec\",\"fetched\":{\"http_status\":404,\"byte_length\":14,\"sha256_hex\":\"d5558cd419c8d46bdc958064cb97f963d1ea793866414c025906ec15033512ed\",\"body_preview\":\"404: Not Found\"},\"match\":false}"
+}
