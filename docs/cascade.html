@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cascade — business-service impact intelligence on Telegraph</title>
+<style>
+  :root{--bg:#0b0e14;--panel:#11151f;--line:#232a3a;--txt:#d7dee9;--dim:#8b95a7;--teal:#2dd4bf;--amber:#fbbf24;--green:#34d399}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--txt);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55}
+  a{color:var(--teal)} .wrap{max-width:920px;margin:0 auto;padding:28px 20px 60px}
+  h1{font-size:34px;line-height:1.15;margin:6px 0 4px} h2{font-size:21px;margin:34px 0 8px}
+  .kicker{color:var(--teal);font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:13px}
+  .sub{color:var(--dim);font-size:17px} .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px} .card .n{font-size:24px;font-weight:800} .card .l{color:var(--dim);font-size:13px}
+  .ibox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+  .note{border-left:3px solid var(--amber);background:#1a160b;padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0}
+  code{background:#1a2030;border-radius:5px;padding:1px 6px;font-size:13px} .rc{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--dim);word-break:break-all}
+  ol li{margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="kicker">Telegraph Cascade · George Agbe slice</p>
+<h1>Incident in. Evidence-tiered blast radius out.</h1>
+<p class="sub">Cascade investigates which business operations an incident hits, which organisations depend on them, and the quantified consequences. Every number carries a tier: <b>filed</b>, <b>reported</b>, <b>modelled</b> (formula shown), or <b>unknown</b> (never invented). Filed and modelled are never summed. Liquidity is not loss.</p>
+
+<h2>Lifecycle</h2>
+<ol>
+<li><b>Discover</b> — headlines/news miners intake the incident.</li>
+<li><b>Investigate</b> — status-incident duration, dependent-org identity (Wikidata/GLEIF/Clearbit), supplier footprint.</li>
+<li><b>Quantify</b> — SEC filed figures first; modelled only from filed inputs with assumptions and falsifiers.</li>
+<li><b>Verify</b> — golden set, per-edge validation, abstentions counted separately.</li>
+<li><b>Communicate</b> — tiered brief with receipts; unknown stays unknown.</li>
+<li><b>Update</b> — <code>next_signals</code>: falsifiable what-to-watch checks, pending until evidence lands.</li>
+</ol>
+
+<h2>Worked incidents (golden 6/6 PASS, re-run 2026-12-27)</h2>
+<div class="cards">
+<div class="card"><div class="n">$500M filed</div><div class="l">CrowdStrike 2024 — Delta own estimates, SEC 8-K. ~$550M damages sought kept reported-tier, not loss. 8.5M devices (Microsoft).</div></div>
+<div class="card"><div class="n">$3,090M filed</div><div class="l">Change Healthcare 2024 — $2,223M direct response + $867M disruption, reconciled from primary SEC filings. $799M reserve is Q4 2025, not inside the total.</div></div>
+<div class="card"><div class="n">$2,040M–$2,839M</div><div class="l">Modelled bridge, kept separate: provider-loan net collectible range from filed inputs. Loan principal is liquidity, excluded from filed sum.</div></div>
+<div class="card"><div class="n">6/6 edges</div><div class="l">Per-edge validation self-graded, 85.7% pre-fix, abstentions counted separately. Small-n, not independent.</div></div>
+</div>
+
+<h2>Live-incident day-one run: Blackboard LMS, 2026-12-26</h2>
+<div class="ibox">
+<p>Blackboard took its LMS offline worldwide on 2026-12-26 (first status notice 09:47 UTC) while investigating a security incident. 980+ institutions in 70+ countries use it (vendor figure, reported tier). Named dependents: KU Leuven, Antwerp, Hasselt, Liège, Boston University, Chinese University of Hong Kong.</p>
+<p><b>Engine output:</b> filed $0, modelled null, 4 unknown orgs, demand shift abstained, 4 pending next_signals. No cost figure exists yet, so none is invented.</p>
+<p><b>Telegraph MCP chain receipts (Sepolia test USDC, epoch 285):</b></p>
+<p class="rc">Spillway 7083 demand-shift: Unknown/abstain, confidence 0 — receipt 0x23748f547f76799e07f47a51b2fdca6eda24285886a7e1fb5a2898fcfc9a90b9</p>
+<p class="rc">ace osuwon-footing 7039 DNS: blackboard.com A 20.85.72.68 TTL 300 — receipt 0xfb32dfe0a19c9146badf8fec6d2cee3daf003000d556e7356e6de1af7f41da2a</p>
+<p>Next signals: restoration notice, data-access disclosure, exam postponements, first filed/reported cost figure. Each has a falsifier.</p>
+</div>
+
+<h2>Miners</h2>
+<p>Reusable through Telegraph: <code>agbe-wikidata-org</code> 7034 (org identity), <code>agbe-status-incidents</code> 7035 (vendor incident record/duration), plus the wider fleet. YAMLs: <a href="https://github.com/georgeonweb3/telegraph-miners">github.com/georgeonweb3/telegraph-miners</a>.</p>
+
+<div class="note"><b>Limitations, plainly:</b> validation precision is small-n and self-graded; miner validation/qualification is node-decided and was re-swept 2026-12-27 after YAML fixes; the Blackboard quantification is abstained until a filed/reported figure exists; map visualisation is a team slice, not claimed here. Audit: AUDIT-20261227.md in the cascade-impact pack.</div>
+
+<p><a href="./">tgp-guard demo</a> · Built for Telegraph Hackathon Season II Part 2, close 2027-01-01.</p>
+</div>
+</body>
+</html>
