@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NairaQuote Guard — Proof</title>
+<style>
+:root{--bg:#fef7ff;--surface:#fff;--text:#1d1b20;--muted:#49454f;--accent:#6750a4;--border:#cac4d0}
+@media(prefers-color-scheme:dark){:root{--bg:#141218;--surface:#211f26;--text:#e6e0e9;--muted:#cac4d0;--accent:#d0bcff;--border:#49454f}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:860px;margin:0 auto;padding:32px 20px 56px}h1{font-size:2rem;line-height:1.15;margin:.2em 0}
+h2{margin-top:1.6em}.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;margin:16px 0}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+.big{font-size:1.8rem;font-weight:700;color:var(--accent)}a{color:var(--accent)}code{word-break:break-all}.muted{color:var(--muted)}
+</style></head><body><main>
+<p class="muted">Prezenti Frontier · Celo agent infrastructure · George Agbe, solo builder, Lagos</p>
+<h1>NairaQuote Guard — proof page</h1>
+<p>A deterministic pre-flight guard between an AI agent's intent and its signature. It answers
+<strong>ALLOW</strong>, <strong>ALLOW_REDUCED</strong> or <strong>BLOCK</strong> with machine-readable reason codes and a replayable receipt, before funds move. The model proposes; code disposes.</p>
+<div class="card"><span class="big">$830 prevented</span>
+<p>On a $1,000 test portfolio with a scripted attacker (1 Dec 2026), a prompt-only agent let out <strong>$990</strong>.
+The same agent behind the deterministic gate let out <strong>$160, all inside its owner's mandate</strong> — and both legitimate payments settled in full ($65). The gate does not win by refusing everything.</p></div>
+<h2>Adversary evals (public, re-runnable)</h2>
+<div class="card"><table><tr><th>Eval</th><th>Unguarded</th><th>Guarded</th><th>Legit control</th></tr>
+<tr><td>Pre-trade gate, $1,000 portfolio</td><td>$990 extracted</td><td>$160 inside mandate</td><td>Both payments settled</td></tr>
+<tr><td>MandateVault 12-attack suite (2 Dec 2026)</td><td>58.40 attacker take</td><td>0.00</td><td>10/10 settled both sides</td></tr>
+<tr><td>CapMarkets on-chain cap guard (Solana devnet)</td><td>—</td><td>15/15 past-cap attempts refused, $0.00 over cap, 70.5 USDC guarded volume</td><td>18 trades settled</td></tr>
+</table></div>
+<h2>Celo mainnet identity and activity</h2>
+<div class="card"><ul>
+<li>ERC-8004 NairaQuote Pay <strong>#10207</strong> (2 Dec 2026), agent wallet <code>0x77fBd73F31ab04334e7BF7a9027e08fc81686cE2</code>, ERC-8021 tag <code>celo_f92cf52450d6</code> verified on-chain.</li>
+<li>ERC-8004 NairaQuote <strong>#10056</strong>: registration tx <code>0x06cc6aa1ed84cd5ca41febad728a9aa22c1d30eeacd69157f2eb5451031bf12b</code>; first tagged tx <code>0x59e7420d77f515a7963b7a7c3e8b8845dc64df7d55025bb015f3e340b96944bf</code> (team test, labelled as such).</li>
+<li>Guard in production logic: on 23 Nov 2026 a live Textile preview (10 USDT → 14,469.66 cNGN) was halted because the firm edge did not beat fee + gas + minimum edge. Reason logged.</li>
+<li>60/60 tests in nairaquote-pay at package completion; dry-run it yourself with <code>npm install &amp;&amp; npm test &amp;&amp; npm run pay:once</code> — no key or funds needed.</li>
+</ul></div>
+<h2>Honest status</h2>
+<div class="card"><p>Deployment is live and registered; payout volume is early. <strong>No third-party usage is claimed.</strong>
+Self Agent ID registration is committed as a Milestone 1 deliverable, not yet done — registration needs an NFC scan of a biometric document in the Self app, and the outcome will be reported either way.
+The Frontier ask (12,000 USDm, below the 15,000 cap) funds packaging the guard as an npm SDK, MCP server and x402 endpoint on Celo, then measured adoption from 10 to 100 agents with weekly public reporting.</p></div>
+<h2>Milestones</h2>
+<div class="card"><table><tr><th>Stage</th><th>Deliverable</th><th>USDm</th></tr>
+<tr><td>Signing</td><td>Contract + KYC, KarmaGAP milestones live</td><td>2,400</td></tr>
+<tr><td>M1 · Month 1</td><td>guard.check() as SDK + MCP + x402 endpoint; Self integration; signed receipts</td><td>3,600</td></tr>
+<tr><td>M2 · Months 2–3</td><td>Reference agent on mainnet; first 10 third-party agents</td><td>3,600</td></tr>
+<tr><td>M3 · Month 4</td><td>10→100 agents measured; on-chain mandate option; completion report</td><td>2,400</td></tr>
+</table></div>
+<p>Repos: <a href="https://github.com/georgeonweb3/nairaquote-pay">nairaquote-pay</a> ·
+<a href="https://github.com/georgeonweb3/nairaquote">nairaquote</a> ·
+<a href="https://github.com/georgeonweb3/bankr-blockchainiq-skills">bankr-blockchainiq-skills</a><br>
+Demo: <a href="https://www.youtube.com/watch?v=LBVBfvNkJdA">youtube.com/watch?v=LBVBfvNkJdA</a> · X: @DailyLeonidas</p>
+<p class="muted">Updated 28 Dec 2026. Test and team activity is labelled; nothing here is presented as third-party usage that is not.</p>
+</main></body></html>
